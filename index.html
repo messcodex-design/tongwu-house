@@ -6125,6 +6125,38 @@ function init() {
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
 else init();
 
+/* ---------- 访问统计：每个新会话记一条，刷新不重复 ---------- */
+(async function trackVisit() {
+  try {
+    if (sessionStorage.getItem('tw_visit_mark')) return;
+    sessionStorage.setItem('tw_visit_mark', '1');
+    let vid = localStorage.getItem('tw_visitor_id');
+    if (!vid) { vid = 'v_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10); try { localStorage.setItem('tw_visitor_id', vid); } catch (e) {} }
+    let geo = { country: '', city: '', region: '' };
+    try {
+      const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 2500);
+      const r = await fetch('https://ipwho.is/?lang=zh-CN', { signal: ctl.signal });
+      clearTimeout(to);
+      if (r.ok) { const g = await r.json(); if (g && g.success) geo = { country: g.country || '', city: g.city || '', region: g.region || '' }; }
+    } catch (e) { /* 定位失败不影响记录 */ }
+    const ref = document.referrer || '';
+    let source = 'direct';
+    if (/google|bing|baidu|duckduckgo|yahoo|sogou|so\.com/i.test(ref)) source = 'search';
+    else if (ref) source = 'referral';
+    const ua = navigator.userAgent || '';
+    const uaType = /mobile|android|iphone|ipad/i.test(ua) ? 'mobile' : 'desktop';
+    const row = {
+      visitor_id: vid,
+      country: geo.country || '未知', city: geo.city || '', region: geo.region || '',
+      referrer: ref.slice(0, 300), page: location.href.slice(0, 300),
+      source, ua: uaType, created_at: new Date().toISOString()
+    };
+    const u = CLOUD_CONFIG.url.replace(/\/+$/, '') + '/rest/v1/tongwu_visits';
+    const h = { apikey: CLOUD_CONFIG.key, Authorization: 'Bearer ' + CLOUD_CONFIG.key, 'Content-Type': 'application/json', Prefer: 'return=minimal' };
+    await fetch(u, { method: 'POST', headers: h, body: JSON.stringify(row) }).catch(() => {});
+  } catch (e) { /* 统计失败绝不影响主应用 */ }
+})();
+
 })();
 </script>
 </body>

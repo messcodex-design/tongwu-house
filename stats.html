@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>同屋 · 访问统计</title>
+<style>
+  :root{
+    --bg:#faf6ef; --card:#fffdf8; --ink:#3a332a; --sub:#8a7c6a; --line:#eadfd0;
+    --accent:#d98b6a; --accent2:#c2703f; --teal:#6e9c8a; --shadow:0 6px 26px rgba(90,70,45,.08);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1080px;margin:0 auto;padding:34px 22px 70px}
+  h1{font-size:26px;margin:0 0 4px;letter-spacing:.5px}
+  .eyebrow{font-size:11px;letter-spacing:2.5px;color:var(--accent2);font-weight:700;text-transform:uppercase}
+  .sub{color:var(--sub);font-size:13px;margin-bottom:26px}
+  /* 口令门 */
+  #gate{max-width:420px;margin:12vh auto;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:36px;box-shadow:var(--shadow);text-align:center}
+  #gate h2{margin:12px 0 6px}
+  #gate p{color:var(--sub);font-size:13px;margin:0 0 22px}
+  .input{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:11px;font-size:15px;background:#fff;outline:none}
+  .input:focus{border-color:var(--accent)}
+  .btn{border:0;background:var(--accent);color:#fff;padding:12px 20px;border-radius:11px;font-size:14px;font-weight:700;cursor:pointer;width:100%;margin-top:12px}
+  .btn:hover{background:var(--accent2)}
+  .err{color:#c0392b;font-size:13px;min-height:18px;margin-top:8px}
+  /* 看板 */
+  #dash{display:none}
+  .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+  .refresh{width:auto;margin:0;padding:9px 16px;background:var(--teal);font-size:13px}
+  .refresh:hover{background:#5a8877}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;box-shadow:var(--shadow)}
+  .kpi .n{font-size:30px;font-weight:800;line-height:1.1;color:var(--accent2)}
+  .kpi .l{font-size:12px;color:var(--sub);margin-top:6px}
+  .grid{display:grid;grid-template-columns:1.4fr 1fr;gap:18px;margin-bottom:18px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:var(--shadow)}
+  .panel h3{font-size:14px;margin:0 0 16px;letter-spacing:.3px}
+  .panel h3 small{font-weight:400;color:var(--sub);margin-left:6px}
+  /* 柱状图 */
+  .chart{display:flex;align-items:flex-end;gap:6px;height:170px;padding-top:8px;border-bottom:1px solid var(--line)}
+  .col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+  .col .v{font-size:10px;color:var(--sub);margin-bottom:3px}
+  .col .b{width:100%;max-width:26px;background:linear-gradient(180deg,var(--accent),var(--accent2));border-radius:5px 5px 0 0;min-height:2px}
+  .col .d{font-size:9px;color:var(--sub);margin-top:6px;white-space:nowrap}
+  /* 分布条 */
+  .dist{display:flex;flex-direction:column;gap:11px}
+  .row{display:flex;align-items:center;gap:10px;font-size:13px}
+  .row .name{width:88px;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .row .track{flex:1;height:9px;background:#f0e7da;border-radius:6px;overflow:hidden}
+  .row .fill{height:100%;background:var(--teal);border-radius:6px}
+  .row .cnt{width:34px;text-align:right;color:var(--sub);font-variant-numeric:tabular-nums}
+  /* 表格 */
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+  th{color:var(--sub);font-weight:600}
+  td.loc{max-width:180px;overflow:hidden;text-overflow:ellipsis}
+  .tag{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;background:#f0e7da;color:var(--sub)}
+  .tag.search{background:#f6e2d6;color:#a4552c}
+  .tag.referral{background:#dcece5;color:#3f7863}
+  .empty{color:var(--sub);text-align:center;padding:30px;font-size:13px}
+  .note{font-size:11px;color:var(--sub);margin-top:10px;line-height:1.6}
+  @media(max-width:760px){.kpis{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="gate">
+    <div class="eyebrow">VISIT ANALYTICS</div>
+    <h2>同屋 · 访问统计</h2>
+    <p>输入口令查看小屋链接的访问情况</p>
+    <input class="input" id="pw" type="password" placeholder="口令" autocomplete="off">
+    <button class="btn" id="ok">查看</button>
+    <div class="err" id="gateErr"></div>
+    <div class="note">口令可在页面源码顶部的 ADMIN_PASS 修改</div>
+  </div>
+
+  <div id="dash">
+    <div class="bar">
+      <div>
+        <div class="eyebrow">VISIT ANALYTICS</div>
+        <h1>同屋 · 访问统计</h1>
+        <div class="sub" id="subtitle">小屋链接被访问了多少次、来自哪里</div>
+      </div>
+      <button class="refresh" id="refresh">刷新数据</button>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi"><div class="n" id="k-pv">0</div><div class="l">总访问次数（PV）</div></div>
+      <div class="kpi"><div class="n" id="k-uv">0</div><div class="l">独立访客（UV）</div></div>
+      <div class="kpi"><div class="n" id="k-today">0</div><div class="l">今日访问</div></div>
+      <div class="kpi"><div class="n" id="k-places">0</div><div class="l">覆盖国家 / 地区</div></div>
+    </div>
+
+    <div class="grid">
+      <div class="panel">
+        <h3>每日访问 <small>最近 14 天</small></h3>
+        <div class="chart" id="chart"></div>
+      </div>
+      <div class="panel">
+        <h3>来源分布</h3>
+        <div class="dist" id="srcDist"></div>
+        <h3 style="margin-top:22px">设备</h3>
+        <div class="dist" id="devDist"></div>
+      </div>
+    </div>
+
+    <div class="grid" style="grid-template-columns:1fr 1fr">
+      <div class="panel">
+        <h3>国家 / 地区</h3>
+        <div class="dist" id="countryDist"></div>
+      </div>
+      <div class="panel">
+        <h3>城市</h3>
+        <div class="dist" id="cityDist"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>最近访问 <small id="recentCount"></small></h3>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>时间</th><th>地区</th><th>来源</th><th>设备</th><th>访客</th></tr></thead>
+          <tbody id="recent"></tbody>
+        </table>
+      </div>
+      <div class="note" id="loadNote"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ====== 在这里修改口令 ====== */
+var ADMIN_PASS = 'tongwu2026';
+/* ============================ */
+
+var URL_BASE = 'https://obvjqzqpmwvdbfluwacf.supabase.co';
+var API_KEY  = 'sb_publishable_wWovzVagDJsqbXLaZp_RPw_uyAMz3LL';
+var DATA = [];
+
+var $ = function(s){ return document.querySelector(s); };
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function fmtDay(iso){ var d=new Date(iso); return (d.getMonth()+1)+'/'+d.getDate(); }
+function fmtTime(iso){ var d=new Date(iso); return (d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
+function dayKey(iso){ var d=new Date(iso); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+
+function dist(el, map, total){
+  var arr = Object.keys(map).map(function(k){return [k,map[k]];}).sort(function(a,b){return b[1]-a[1];}).slice(0,8);
+  if(!arr.length){ el.innerHTML='<div class="empty">暂无数据</div>'; return; }
+  var max = arr[0][1] || 1;
+  el.innerHTML = arr.map(function(p){
+    var pct = Math.round(p[1]/max*100);
+    return '<div class="row"><div class="name" title="'+esc(p[0])+'">'+esc(p[0]||'未知')+'</div>'+
+      '<div class="track"><div class="fill" style="width:'+pct+'%"></div></div>'+
+      '<div class="cnt">'+p[1]+'</div></div>';
+  }).join('');
+}
+
+function render(){
+  DATA.sort(function(a,b){ return new Date(b.created_at)-new Date(a.created_at); });
+  $('#k-pv').textContent = DATA.length;
+  var uvs = {}; DATA.forEach(function(r){ uvs[r.visitor_id]=1; });
+  $('#k-uv').textContent = Object.keys(uvs).length;
+  var today = dayKey(new Date().toISOString());
+  $('#k-today').textContent = DATA.filter(function(r){ return dayKey(r.created_at)===today; }).length;
+
+  var country = {}, city = {}, src = {}, dev = {}, daily = {};
+  DATA.forEach(function(r){
+    country[r.country||'未知'] = (country[r.country||'未知']||0)+1;
+    var c = r.city || r.region || '未知'; city[c] = (city[c]||0)+1;
+    src[r.source||'direct'] = (src[r.source||'direct']||0)+1;
+    dev[r.ua||'desktop'] = (dev[r.ua||'desktop']||0)+1;
+    var k = dayKey(r.created_at); daily[k] = (daily[k]||0)+1;
+  });
+  $('#k-places').textContent = Object.keys(country).filter(function(k){return k!=='未知';}).length;
+
+  // 每日趋势
+  var days = [], base = new Date();
+  for(var i=13;i>=0;i--){ var d=new Date(base); d.setDate(base.getDate()-i); days.push(dayKey(d.toISOString())); }
+  var mx = Math.max.apply(null, days.map(function(k){return daily[k]||0;}).concat([1]));
+  $('#chart').innerHTML = days.map(function(k){
+    var v = daily[k]||0; var h = Math.round(v/mx*100);
+    return '<div class="col"><div class="v">'+(v||'')+'</div><div class="b" style="height:'+h+'%"></div><div class="d">'+fmtDay(k+'T12:00:00')+'</div></div>';
+  }).join('');
+
+  var srcName = {direct:'直接访问',search:'搜索引擎',referral:'外部引荐'};
+  dist($('#srcDist'), Object.keys(src).reduce(function(o,k){o[srcName[k]||k]=src[k];return o;},{}), DATA.length);
+  dist($('#devDist'), Object.keys(dev).reduce(function(o,k){o[k==='mobile'?'手机':'电脑']=dev[k];return o;},{}), DATA.length);
+  dist($('#countryDist'), country, DATA.length);
+  dist($('#cityDist'), city, DATA.length);
+
+  var recent = DATA.slice(0,60);
+  $('#recentCount').textContent = '（最近 '+recent.length+' 条 / 共 '+DATA.length+' 条）';
+  $('#recent').innerHTML = recent.length ? recent.map(function(r){
+    var loc = [r.country,r.city].filter(Boolean).join(' · ')||'未知';
+    var sc = r.source||'direct';
+    return '<tr><td>'+esc(fmtTime(r.created_at))+'</td>'+
+      '<td class="loc" title="'+esc(loc)+'">'+esc(loc)+'</td>'+
+      '<td><span class="tag '+sc+'">'+esc(srcName[sc]||sc)+'</span></td>'+
+      '<td>'+(r.ua==='mobile'?'手机':'电脑')+'</td>'+
+      '<td>'+esc(String(r.visitor_id||'').slice(-6))+'</td></tr>';
+  }).join('') : '<tr><td colspan="5" class="empty">暂无访问记录</td></tr>';
+}
+
+function load(){
+  $('#loadNote').textContent = '加载中…';
+  var u = URL_BASE+'/rest/v1/tongwu_visits?select=*&order=created_at.desc&limit=5000';
+  fetch(u,{headers:{apikey:API_KEY,Authorization:'Bearer '+API_KEY}})
+    .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+    .then(function(d){ DATA = d||[]; render(); $('#loadNote').textContent = '数据来自 Supabase · 每次刷新重新读取'; })
+    .catch(function(e){ $('#loadNote').textContent = '读取失败：'+e.message+'（若刚建表请确认 visits-setup.sql 已执行）'; });
+}
+
+$('#ok').addEventListener('click', function(){
+  if($('#pw').value === ADMIN_PASS){ $('#gate').style.display='none'; $('#dash').style.display='block'; load(); }
+  else { $('#gateErr').textContent='口令不对，再试试'; }
+});
+$('#pw').addEventListener('keydown', function(e){ if(e.key==='Enter') $('#ok').click(); });
+$('#refresh').addEventListener('click', load);
+</script>
+</body>
+</html>
