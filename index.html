@@ -579,6 +579,27 @@ body.modal-open .toast-wrap{top:18px;bottom:auto;flex-direction:column}
 .pet-empty{padding:18px 6px;text-align:center;color:var(--muted);font-size:12px;line-height:1.7}
 .pet-group-h{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.04em;margin:10px 2px 4px}
 .pet-group-h:first-child{margin-top:2px}
+.pet-step{display:inline-flex;align-items:center;gap:4px}
+.pet-step-minus{width:22px;height:22px;line-height:1;border-radius:8px;background:var(--paper-2);border:1px solid var(--line-2);color:var(--ink-2);font-size:15px;font-weight:700;display:grid;place-items:center;flex:none}
+.pet-step-minus:hover{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-2)}
+.pet-add-btn{width:100%;margin-top:10px;padding:9px;border-radius:12px;border:1px dashed var(--line-2);background:var(--paper-3);color:var(--ink-2);font-size:12px;font-weight:700}
+.pet-add-btn:hover{border-color:var(--accent);color:var(--accent-2);background:var(--accent-soft)}
+.pet-row-del{border:0;background:transparent;color:var(--faint);font-size:11px;padding:3px 5px;border-radius:7px;flex:none}
+.pet-row-del:hover{color:var(--accent-2);background:var(--accent-soft)}
+.pet-picker-owner{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:4px 0 12px}
+.pet-picker-owner button{font-size:12px;padding:6px 11px;border-radius:10px;border:1px solid var(--line-2);background:var(--paper-3);color:var(--ink-2)}
+.pet-picker-owner button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.pet-picker-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pet-picker-item{display:flex;align-items:center;gap:8px;padding:9px 10px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.pet-picker-item .pe{font-size:21px;line-height:1}
+.pet-picker-item .pn{flex:1;min-width:0;font-size:12px;font-weight:700}
+.pet-picker-item .pn small{display:block;font-weight:400;color:var(--muted);font-size:10.5px}
+.pet-picker-item button{width:24px;height:24px;border-radius:8px;border:1px solid var(--line-2);background:var(--paper-2);font-size:15px;font-weight:700;line-height:1;flex:none}
+.pet-picker-item button.plus:hover,.pet-picker-item button.minus:hover{border-color:var(--accent);color:var(--accent-2)}
+.pet-picker-count{font-family:var(--serif);font-weight:700;font-size:14px;min-width:24px;text-align:center}
+.resident-tools{display:flex;gap:4px;margin-top:5px}
+.resident-tools button{font-size:10.5px;padding:3px 8px;border-radius:8px;border:1px solid var(--line);background:var(--paper-3);color:var(--muted)}
+.resident-tools button:hover{border-color:var(--accent);color:var(--accent-2)}
 .pet-mover.walking text{animation:petWiggle .35s ease-in-out infinite alternate;transform-origin:center}
 @keyframes petWiggle{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
 
@@ -635,6 +656,86 @@ body.modal-open .toast-wrap{top:18px;bottom:auto;flex-direction:column}
 .rdir-bar{display:flex;align-items:center;gap:8px;margin-top:5px}
 .rdir-bar .bar{flex:1}
 .rdir-stage{display:block;font-size:10.5px;color:var(--muted);margin-top:3px}
+
+/* ============ v4: 观察页重构 · 时间置顶 + 可推拉伸缩页 ============ */
+.obs-top{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.obs-clock-bar{display:flex;align-items:center;gap:9px;margin-left:auto;padding:7px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow)}
+.obs-clock-bar .clock-time{font-size:30px}
+.obs-clock-bar .clock-meta{display:flex;flex-direction:column;gap:3px;align-items:flex-start}
+.obs-clock-bar .clock-period{font-size:11.5px;color:var(--muted)}
+.obs-clock-bar .clock-tag{font-size:10px;height:20px;padding:0 8px}
+.observe-main{max-width:1100px;margin:0 auto}
+.observe-main .control-card{margin-top:12px}
+@media(max-width:720px){.obs-clock-bar{margin-left:0;order:3;width:100%;justify-content:space-between}.obs-top{gap:10px}.obs-clock-bar .clock-time{font-size:26px}}
+
+/* 伸缩页 */
+.info-drawer{max-width:1100px;margin:16px auto 0;background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);overflow:hidden;transition:box-shadow .2s}
+.drawer-handle{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 10px 6px;cursor:ns-resize;user-select:none;border-bottom:1px solid var(--line);touch-action:none}
+.drawer-grip{width:44px;height:5px;border-radius:99px;background:var(--line-2);transition:.2s}
+.drawer-handle:hover .drawer-grip,.info-drawer.dragging .drawer-grip{background:var(--accent)}
+.drawer-handle-text{font-size:10.5px;color:var(--faint)}
+.info-drawer.collapsed .drawer-handle-text{color:var(--muted)}
+.drawer-tabs{display:flex;gap:6px;padding:10px 12px 0}
+.drawer-tab{flex:1;border:1px solid var(--line);background:var(--paper-3);color:var(--muted);font-weight:700;font-size:13px;padding:10px 8px;border-radius:13px;cursor:pointer;transition:.15s;position:relative}
+.drawer-tab:hover{color:var(--ink)}
+.drawer-tab.on{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:0 4px 12px rgba(212,108,76,.25)}
+.drawer-tab .tab-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent);margin-left:5px;vertical-align:middle}
+.drawer-tab.on .tab-dot{background:#fff}
+.drawer-body{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;height:var(--drawer-h,420px);transition:height .22s ease;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.drawer-body::-webkit-scrollbar{display:none}
+.info-drawer.collapsed .drawer-body{height:0}
+.info-drawer.dragging .drawer-body{transition:none}
+.drawer-page{flex:0 0 100%;scroll-snap-align:start;padding:12px 14px 16px;min-width:0;overflow-y:auto}
+.drawer-col{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;align-items:start}
+.drawer-page .side-card{box-shadow:none}
+@media(min-width:900px){.drawer-page[data-page="aff"] .drawer-col{grid-template-columns:1fr 1fr}}
+
+/* 关系页：编辑按钮 */
+.rel-edit-btn{margin-left:auto;border:1px solid var(--line);background:var(--paper-3);color:var(--accent);border-radius:9px;padding:5px 10px;font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+.rel-edit-btn:hover{background:var(--accent-soft)}
+.rel-action-row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+
+/* 好感度页 */
+.pet-aff-subh{font-size:10.5px;font-weight:700;color:var(--faint);letter-spacing:.06em;margin:8px 2px 3px}
+.rel-aff-row{display:flex;align-items:center;gap:8px;padding:6px 2px;border-bottom:1px dashed var(--line)}
+.rel-aff-row:last-child{border-bottom:0}
+.rel-aff-names{font-size:12px;color:var(--ink);min-width:118px}
+.rel-aff-names small{color:var(--muted);font-size:10.5px}
+.rel-aff-bar{flex:1;min-width:0}
+.rel-aff-val{font-family:var(--serif);font-weight:700;font-size:13px;width:26px;text-align:right}
+
+/* 记录页 */
+.log-tools{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.log-tools .input{flex:1;min-width:160px;padding:9px 12px;font-size:12.5px}
+.log-search-mark{flex:none}
+.log-item.log-starred{background:linear-gradient(90deg,rgba(224,168,60,.14),transparent 70%);border-left:3px solid #e0a83c}
+.log-star{position:absolute;right:8px;top:8px;border:0;background:transparent;cursor:pointer;font-size:15px;color:var(--faint);line-height:1;padding:2px 4px}
+.log-star.on{color:#e0a83c}
+.log-item{position:relative}
+.log-day-sep{font-size:11px;font-weight:700;color:var(--muted);padding:10px 4px 4px;border-top:1px solid var(--line);margin-top:6px}
+.log-day-sep:first-child{border-top:0;margin-top:0}
+.log-empty-note{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+
+/* 角色外形编辑 */
+.appearance-section{margin-bottom:4px}
+.appearance-edit-grid{display:grid;grid-template-columns:132px minmax(0,1fr);gap:14px;align-items:start}
+.appearance-live{width:132px;height:132px;border-radius:22px;background:var(--paper-3);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;overflow:hidden;position:sticky;top:0}
+.appearance-live svg{width:118px;height:118px}
+.appearance-controls{display:flex;flex-direction:column;gap:12px;min-width:0}
+.ac-group .ac-label{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:6px}
+.ac-group .chips{gap:6px}
+.ac-group .chip{font-size:11.5px;padding:6px 9px}
+@media(max-width:460px){.appearance-edit-grid{grid-template-columns:96px minmax(0,1fr);gap:10px}.appearance-live{width:96px;height:96px;border-radius:18px}.appearance-live svg{width:86px;height:86px}}
+
+/* 自定义职业 / 自定义标签 */
+.custom-occ-fields{margin-top:10px;padding:12px;border-radius:14px;background:var(--paper-3);border:1px dashed var(--line-2)}
+textarea.input{resize:vertical;min-height:64px;line-height:1.5}
+.chip.add-custom{border-style:dashed;color:var(--accent)}
+.chip.custom{background:var(--accent-soft);border-color:#eec4b2}
+
+/* 房间分配 */
+.roster-room{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--muted);margin-top:4px}
+.room-select{font-size:11px;padding:3px 6px;border-radius:8px;border:1px solid var(--line);background:var(--paper-3);color:var(--ink);max-width:150px;cursor:pointer}
 </style>
 </head>
 <body data-screen="landing">
@@ -707,69 +808,90 @@ body.modal-open .toast-wrap{top:18px;bottom:auto;flex-direction:column}
           <p id="obs-sub">—</p>
         </div>
       </div>
+      <div class="obs-clock-bar">
+        <span class="clock-time" id="clock-time">--:--</span>
+        <span class="clock-meta"><span class="clock-period" id="clock-period"></span><span class="clock-tag" id="clock-tag">此刻</span></span>
+        <button class="btn soft sm hidden" id="btn-live"><i data-ic="refresh" data-size="15"></i>回到此刻</button>
+      </div>
       <button class="btn soft sm day-next" id="btn-next-day" title="把明天提前排上，看看会发生什么"><i data-ic="sun" data-size="15"></i>提前过一天</button>
     </div>
     <div class="day-pills hidden" id="day-pills"></div>
 
-    <div class="observe-grid">
-      <div class="stage-col">
-        <div class="stage-card" id="stage-card">
-          <div class="stage-head">
-            <div class="stage-status">
-              <span class="live-dot"></span><span id="stage-status-text">此刻</span><span class="sep"></span><span class="stage-house-name" id="stage-house-name">—</span>
-            </div>
-            <div class="stage-head-right">
-              <div class="floor-tabs" id="floor-tabs"></div>
-              <span class="mode-chip" id="stage-mode-chip">LIVE</span>
-            </div>
+    <!-- 主画面：小屋平面图 -->
+    <div class="observe-main">
+      <div class="stage-card" id="stage-card">
+        <div class="stage-head">
+          <div class="stage-status">
+            <span class="live-dot"></span><span id="stage-status-text">此刻</span><span class="sep"></span><span class="stage-house-name" id="stage-house-name">—</span>
           </div>
-          <div class="house-stage" id="house-stage"></div>
-          <div class="stage-away" id="stage-away" hidden></div>
+          <div class="stage-head-right">
+            <div class="floor-tabs" id="floor-tabs"></div>
+            <span class="mode-chip" id="stage-mode-chip">LIVE</span>
+          </div>
         </div>
-
-        <div class="control-card">
-          <div class="time-row">
-            <div class="clock">
-              <span class="clock-time" id="clock-time">--:--</span>
-              <span class="clock-period" id="clock-period"></span>
-              <span class="clock-tag" id="clock-tag">此刻</span>
-            </div>
-            <button class="btn soft sm hidden" id="btn-live"><i data-ic="refresh" data-size="15"></i>回到此刻</button>
-          </div>
-          <div class="timeline-wrap">
-            <div class="timeline-dots" id="timeline-dots"></div>
-            <input type="range" class="timeline" id="timeline" min="0" max="1440" step="1" value="0" aria-label="一天的时间轴">
-            <div class="timeline-marks"><span>00:00</span><span>04:00</span><span>08:00</span><span>12:00</span><span>16:00</span><span>20:00</span><span>24:00</span></div>
-          </div>
+        <div class="house-stage" id="house-stage"></div>
+        <div class="stage-away" id="stage-away" hidden></div>
+      </div>
+      <div class="control-card">
+        <div class="timeline-wrap">
+          <div class="timeline-dots" id="timeline-dots"></div>
+          <input type="range" class="timeline" id="timeline" min="0" max="1440" step="1" value="0" aria-label="一天的时间轴">
+          <div class="timeline-marks"><span>00:00</span><span>04:00</span><span>08:00</span><span>12:00</span><span>16:00</span><span>20:00</span><span>24:00</span></div>
         </div>
       </div>
-
-      <aside class="side-col">
-        <div class="side-card">
-          <div class="side-title"><h3>屋里的人</h3><span class="tiny" id="residents-count"></span></div>
-          <div id="residents-live"></div>
-        </div>
-        <div class="side-card">
-          <div class="side-title"><h3>宠物们</h3><span class="tiny">点名字可以改名</span></div>
-          <div id="pets-live"></div>
-        </div>
-      </aside>
-
-      <aside class="aff-col">
-        <div class="side-card">
-          <div class="side-title"><h3>角色好感度</h3><span class="tiny">谁对谁 · 相处出来的</span></div>
-          <div id="relation-live"></div>
-        </div>
-        <div class="side-card">
-          <div class="side-title"><h3>宠物好感度</h3><span class="tiny">对每个家人</span></div>
-          <div id="pet-aff-live"></div>
-        </div>
-      </aside>
     </div>
 
-    <div class="log-card">
-      <div class="log-head"><h3>今天的记录</h3></div>
-      <div class="log-feed" id="log-feed"></div>
+    <!-- 可推拉 / 左右滑动的伸缩页：关系 → 好感度 → 记录 -->
+    <div class="info-drawer" id="info-drawer" data-open="1">
+      <div class="drawer-handle" id="drawer-handle" title="拖动调整高度，点击展开/收起">
+        <span class="drawer-grip"></span><span class="drawer-handle-text">上拉查看详情 · 左右滑动切换</span>
+      </div>
+      <div class="drawer-tabs" id="drawer-tabs">
+        <button type="button" class="drawer-tab on" data-page="rel">关系</button>
+        <button type="button" class="drawer-tab" data-page="aff">好感度</button>
+        <button type="button" class="drawer-tab" data-page="log">记录</button>
+      </div>
+      <div class="drawer-body" id="drawer-body">
+        <section class="drawer-page" data-page="rel">
+          <div class="drawer-subcol">
+            <div class="side-card">
+              <div class="side-title"><h3>屋里的人</h3><span class="tiny" id="residents-count"></span></div>
+              <div id="residents-live"></div>
+            </div>
+            <div class="side-card">
+              <div class="side-title"><h3>宠物们</h3><span class="tiny">点名字可以改名</span></div>
+              <div id="pets-live"></div>
+            </div>
+          </div>
+          <div class="drawer-subcol">
+            <div class="side-card">
+              <div class="side-title"><h3>角色关系</h3><span class="tiny">随时可改 · 点人物改关系</span></div>
+              <div id="relation-live"></div>
+            </div>
+          </div>
+        </section>
+        <section class="drawer-page" data-page="aff">
+          <div class="drawer-subcol">
+            <div class="side-card">
+              <div class="side-title"><h3>好感度</h3><span class="tiny">人对人 · 宠物对人 · 人对宠物</span></div>
+              <div id="relation-aff-live"></div>
+              <div id="pet-aff-live"></div>
+            </div>
+          </div>
+        </section>
+        <section class="drawer-page" data-page="log">
+          <div class="drawer-subcol">
+            <div class="side-card">
+              <div class="side-title"><h3>全部记录</h3><span class="tiny" id="log-count"></span></div>
+              <div class="log-tools">
+                <input class="input" id="log-search" maxlength="30" placeholder="搜索人物、地点、事件…" autocomplete="off">
+                <button class="btn soft sm" id="log-star-filter" aria-pressed="false">★ 只看重要</button>
+              </div>
+              <div class="log-feed" id="log-feed"></div>
+            </div>
+          </div>
+        </section>
+      </div>
     </div>
   </section>
 </main>
@@ -938,6 +1060,18 @@ function hydrateIcons(root = document) {
 /* 柔和耐看的衣服颜色，可自由挑选 */
 const CHAR_COLORS = ['#D98B6A', '#6E9C8A', '#6C8FB5', '#C9A25C', '#A385B0', '#CE7E8C', '#5F9C9C', '#8A83B8', '#B48663', '#7FA98F', '#8C9BB8', '#C48BA0'];
 const GENDERS = ['女生', '男生', '非二元', '不透露'];
+/* 衣服：决定 markerSVG 里身上的穿着；颜色仍走角色卡颜色 char.color */
+const OUTFITS = [
+  { name: '休闲T恤', emoji: '👕' },
+  { name: '衬衫', emoji: '👔' },
+  { name: '针织衫', emoji: '🧶' },
+  { name: '连帽卫衣', emoji: '🥼' },
+  { name: '西装外套', emoji: '🧥' },
+  { name: '连衣裙', emoji: '👗' },
+  { name: '运动装', emoji: '🎽' },
+  { name: '居家服', emoji: '🩱' }
+];
+const OUTFIT_COUNT = OUTFITS.length;
 /* 发型：m 偏男生 / f 偏女生 / u 通用，选择 gender 时会筛出对应的一组 */
 const HAIR_STYLES = [
   { name: '短碎发', gender: 'm' },
@@ -951,7 +1085,11 @@ const HAIR_STYLES = [
   { name: '高马尾', gender: 'f' },
   { name: '双马尾', gender: 'f' },
   { name: '公主切', gender: 'f' },
-  { name: '蓬松卷', gender: 'u' }
+  { name: '蓬松卷', gender: 'u' },
+  { name: '空气刘海', gender: 'f' },
+  { name: '斜刘海短发', gender: 'm' },
+  { name: '麻花辫', gender: 'f' },
+  { name: '自然卷短发', gender: 'u' }
 ];
 const HAIR_COUNT = HAIR_STYLES.length;
 function hairAllowed(gender, style) {
@@ -1043,6 +1181,78 @@ const OCCUPATIONS = {
 const OCC_KEYS = Object.keys(OCCUPATIONS);
 const OCC_GROUPS = ['专业与技术', '教育与照护', '创意与自由职业', '生活与服务', '其他'].map(g => ({ label: g, keys: OCC_KEYS.filter(k => OCCUPATIONS[k].group === g) }));
 
+/* ---------- custom occupations: turn a free-text description into behaviour ----------
+   用户自定义职业只填「名称 + 描述」。这里把描述解析成日程引擎能用的字段：
+   mode 决定白天在屋里还是外出，place / outLabel / homeLabel 决定文案。 */
+function parseCustomOcc(desc) {
+  const d = String(desc || '').trim();
+  const has = (re) => re.test(d);
+  /* 外出 vs 在家 关键词打分：描述里同时出现时，以「做事的动词」为准 */
+  const OUT_RE = /(出海|下海|回港|靠岸|捕鱼|打鱼|撒网|开船|跑船|航行|送货|快递|外卖|出车|出摊|摆摊|赶集|坐班|上班|通勤|出差|外勤|驻场|上门|跑客户|去公司|去学校|去医院|去单位|现场|门店|开店|接待|巡逻|出诊|采访|拍摄|外拍|跑采访|上门服务|去工地|去餐厅|去咖啡馆)/g;
+  const HOME_RE = /(在家|居家|远程|线上|自由职业|接单|兼职|soho|补网|写稿|备课|备货|整理|打理|记账|修图|改稿|看书|做家务|在家办公)/gi;
+  let outN = (d.match(OUT_RE) || []).length, homeN = (d.match(HOME_RE) || []).length;
+  let mode;
+  if (has(/(倒班|轮班|夜班|值班|三班|早班|晚班)/i)) mode = 'shift';
+  else if (outN > 0 && outN >= homeN) mode = (homeN > 0 ? 'hybrid' : 'outside');
+  else if (homeN > 0) mode = (outN > 0 ? 'hybrid' : 'flex');
+  else mode = 'hybrid';
+  /* 地点：优先抓「在X/去X/到X + 动作」，否则从描述里挑一个地点词 */
+  let place = '';
+  const m = d.match(/(?:在|去|到)([\u4e00-\u9fa5A-Za-z0-9]{2,8}?)(?:上班|工作|上课|坐诊|出诊|服务|驻点|驻场|办事|办公|教课|讲课|看诊|面试|干活|捕鱼|打鱼|修船)/);
+  if (m) place = m[1];
+  if (!place) {
+    const pm = d.match(/(公司|学校|医院|诊所|律所|事务所|工作室|咖啡馆|图书馆|编辑部|研究所|银行|法院|警局|酒店|餐厅|商店|门店|农场|工地|实验室|剧院|剧组|机场|车站|港口|码头|船上|海上|渔港|市场)/);
+    if (pm) place = pm[1];
+  }
+  place = place || '外面';
+  /* 把描述按标点切成短语，按「外出 / 在家」归类，日程文案直接引用 */
+  const segs = d.split(/[，,。；;、\n]/).map(s => s.trim()).filter(Boolean);
+  const timeWord = /(早上|上午|中午|下午|傍晚|晚上|夜里|白天|每天|淡季|平时)/;
+  const clean = (s) => s.replace(timeWord, '').replace(/^(就|会|还|然后|接着|再)/, '').trim();
+  const outPhrases = [], homePhrases = [];
+  segs.forEach(s => {
+    const o = (s.match(OUT_RE) || []).length, h = (s.match(HOME_RE) || []).length;
+    const c = clean(s);
+    if (!c) return;
+    if (o > h && o > 0) outPhrases.push(c);
+    else if (h > o && h > 0) homePhrases.push(c);
+  });
+  /* 时段短语：带明确时间词的片段 */
+  const phraseMap = {};
+  segs.forEach(s => {
+    if (/早上|上午|清晨/.test(s)) phraseMap.am = clean(s);
+    else if (/下午|中午/.test(s)) phraseMap.pm = clean(s);
+    else if (/晚上|夜里|傍晚/.test(s)) phraseMap.eve = clean(s);
+  });
+  /* 兜底：从整句里去掉时间词作为主活动 */
+  const fallback = clean(d) || '忙工作';
+  const shifts = mode === 'shift'
+    ? [{ start: 480, end: 960, label: `去${place}${phraseMap.am || '上早班'}` }, { start: 840, end: 1320, label: `去${place}${phraseMap.eve || '上晚班'}` }]
+    : null;
+  return {
+    name: '自定义', group: '自定义', mode,
+    start: mode === 'outside' || mode === 'shift' ? 540 : 570,
+    end: mode === 'outside' || mode === 'shift' ? 1080 : 1140,
+    place, shifts, phraseMap,
+    outLabel: outPhrases[0] || phraseMap.am || fallback,
+    homeLabel: homePhrases[0] || phraseMap.eve || fallback,
+    outPhrases, homePhrases,
+    custom: true, desc: d
+  };
+}
+/* 统一的职业读取：预设职业或自定义职业都返回可用定义 */
+function occOf(char) {
+  if (!char) return OCCUPATIONS.writer;
+  if (char.occupation === '__custom__') {
+    if (!char._occCache || char._occCache._desc !== char.occDesc) {
+      char._occCache = parseCustomOcc(char.occDesc || (char.occName ? char.occName + '：' : '') + '在家和外面忙工作');
+    }
+    if (char.occName) char._occCache.name = char.occName;
+    return char._occCache;
+  }
+  return OCCUPATIONS[char.occupation] || OCCUPATIONS.writer;
+}
+
 const ROOM_NAMES = { living: '客厅', kitchen: '厨房', bath: '卫生间', bed1: '主卧', bed2: '次卧', bed3: '客卧', hall: '玄关', dining: '餐厅', study: '书房', theater: '家庭影院', game: '游戏室', storage: '储藏间', outside: '外出' };
 
 /* ---------- pets ---------- */
@@ -1056,6 +1266,7 @@ const PETS = {
   turtle: { name: '乌龟', emoji: '🐢', spots: ['living'], acts: ['慢吞吞地爬', '趴在石头上晒背', '把头缩进壳里'] }
 };
 const PET_KEYS = Object.keys(PETS).filter(k => k !== 'none');
+function newPetId(t) { return 'pet_' + t + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8); }
 
 const PALETTES = [
   { id: 'cream', name: '奶油原木', wall: '#6b5545', floors: { living: '#f2e2cb', bedroom: '#f5e8d5', kitchen: '#efe5d6', bath: '#dfe9e4', hall: '#efe2cf' }, accent: '#d87354', accent2: '#7f9c84', wood: '#c99a6b', woodDark: '#a67a4f', fabric: '#c98269', fabric2: '#e7c3ad', rug: '#e8c8ae', metal: '#9aa3a0', glass: '#bfe0e4', plant: '#7fa286', plant2: '#a3bf9f', pot: '#d88f6a', tileLine: '#d3c2ad', bed: '#fbf5ea', blanket: '#d98b6c', blanket2: '#8aa992', pillow: '#fffaf2', shadow: '#3a2b20' },
@@ -1156,6 +1367,15 @@ function sanitizeRelKeys(from, to, keys) {
 }
 const BASE_SCORE = 25;
 const MAX_RESIDENTS = 8;
+/* 宠物数量不设上限：一位住客想养十只小猫、一屋子养几十只都可以 */
+/* 床型：double=双人床(最多3人) / single=单人床(1人) / twin=两张单人床(2人) */
+function bedTypeFor(r) {
+  if (!r || r.kind !== 'bed') return 'single';
+  if (r.variant === 'twin') return 'twin';
+  if (r.variant === 'kids' || r.variant === 'elder') return 'single';
+  if (/保姆|客卧|儿童|老人|客房/.test(r.name || '')) return 'single';
+  return 'double';
+}
 function stageFor(score) {
   let s = STAGES[0];
   for (const st of STAGES) if (score >= st.min) s = st;
@@ -1180,6 +1400,8 @@ function hairBack(style) {
     case 9: return `<path d="M18 26c0-12 6-19 14-19s14 7 14 19v5H18Z" fill="${H}"/><ellipse cx="14" cy="34" rx="5.5" ry="11" fill="${H}"/><ellipse cx="50" cy="34" rx="5.5" ry="11" fill="${H}"/>`; // 双马尾
     case 10: return `<path d="M16 25c0-13 7-20 16-20s16 7 16 20v13c0 4-3 6-6 4V25H22v17c-3 2-6 0-6-4Z" fill="${H}"/>`; // 公主切
     case 11: return `<circle cx="21" cy="17" r="8" fill="${H}"/><circle cx="32" cy="13" r="9" fill="${H}"/><circle cx="43" cy="17" r="8" fill="${H}"/><path d="M17 26c0-11 7-17 15-17s15 6 15 17v5H17Z" fill="${H}"/>`; // 蓬松卷
+    case 12: return `<path d="M15 26c0-13 7-20 17-20s17 7 17 20c0 5-3 7-6 5l-1-7H22l-1 7c-3 2-6 0-6-5Z" fill="${H}"/>`; // 空气刘海
+    case 14: return `<path d="M15 27c0-13 7-21 17-21s17 8 17 21v16c0 5-4 7-7 4l-1-10H23l-1 10c-3 3-7 1-7-4Z" fill="${H}"/>`; // 麻花辫
     default: return '';
   }
 }
@@ -1198,16 +1420,35 @@ function hairFront(style) {
     case 9: return `<path d="M18 24c0-10 6-15 14-15s14 5 14 15c-3-5-8-7-14-7s-11 2-14 7Z" fill="${H}"/><path d="M20 23c4-3 8-4 12-4s8 1 12 4" stroke="${H}" stroke-width="3" fill="none" stroke-linecap="round"/>`; // 双马尾
     case 10: return `<path d="M18 20h28v6c-4-2-9-3-14-3s-10 1-14 3Z" fill="${H}"/><path d="M18 20v13c0 3 2 5 4 5V22M46 20v13c0 3-2 5-4 5V22" fill="${H}"/>`; // 公主切
     case 11: return `<circle cx="23" cy="18" r="7" fill="${H}"/><circle cx="32" cy="15" r="8" fill="${H}"/><circle cx="41" cy="18" r="7" fill="${H}"/><path d="M19 25c0-8 5-12 13-12s13 4 13 12c-4-4-8-5-13-5s-9 1-13 5Z" fill="${H}"/>`; // 蓬松卷
+    case 12: return `<path d="M19 24c0-9 6-14 13-14s13 5 13 14c-3-5-8-7-13-7s-10 2-13 7Z" fill="${H}"/><path d="M20 19q5 4 12 1t12-1" stroke="${H}" stroke-width="3.4" fill="none" stroke-linecap="round" opacity=".95"/>`; // 空气刘海
+    case 13: return `<path d="M18 25c0-9 6-14 14-14s14 5 14 14c-4-6-9-7-15-6-4 1-8 3-13 6Z" fill="${H}"/><path d="M20 18q9-7 20 1" stroke="${shade(H,22)}" stroke-width="2" fill="none" stroke-linecap="round"/>`; // 斜刘海短发
+    case 14: return `<path d="M18 24c0-10 6-15 14-15s14 5 14 15c-3-5-8-7-14-7s-11 2-14 7Z" fill="${H}"/><path d="M17 22q-3 10 0 20 M47 22q3 10 0 20" stroke="${H}" stroke-width="4" fill="none" stroke-linecap="round"/>`; // 麻花辫
+    case 15: return `<circle cx="22" cy="16" r="5.5" fill="${H}"/><circle cx="30" cy="13" r="6.5" fill="${H}"/><circle cx="39" cy="15" r="5.5" fill="${H}"/><path d="M19 25c0-9 5-14 13-14s13 5 13 14c-3-5-7-7-13-7s-10 2-13 7Z" fill="${H}"/>`; // 自然卷短发
     default: return `<path d="M19 25c0-9 5-14 13-14s13 5 13 14c-3-5-7-7-13-7s-10 2-13 7Z" fill="${H}"/>`;
+  }
+}
+function outfitOf(char) { return clamp(Number(char && char.outfit) || 0, 0, OUTFIT_COUNT - 1); }
+/* 头像里的上衣：不同衣服有不同领口/图案 */
+function avatarTopSVG(outfit, color) {
+  const base = `<path d="M12 64c0-12 8-20 20-20s20 8 20 20Z" fill="${color}" stroke="#3b3029" stroke-width="2.2" stroke-linejoin="round"/>`;
+  switch (outfit) {
+    case 1: return base + `<path d="M27 44l5 6 5-6" fill="#fffdf8" opacity=".9"/><path d="M32 50v14" stroke="#3b3029" stroke-width="1.4" opacity=".5"/>`; // 衬衫
+    case 2: return base + `<path d="M18 52q14 9 28 0" stroke="${shade(color,-18)}" stroke-width="2.4" fill="none" opacity=".7"/>`; // 针织衫
+    case 3: return base + `<path d="M24 46q8 10 16 0" stroke="${shade(color,22)}" stroke-width="2.6" fill="none"/><circle cx="32" cy="57" r="1.4" fill="${shade(color,28)}"/>`; // 卫衣
+    case 4: return base + `<path d="M27 44l5 10 5-10" fill="#fffdf8" opacity=".85"/><path d="M30 47l2 4 2-4" fill="${shade(color,-30)}" opacity=".7"/>`; // 西装
+    case 5: return `<path d="M12 64c0-13 8-21 20-21s20 8 20 21Z" fill="${color}" stroke="#3b3029" stroke-width="2.2" stroke-linejoin="round"/><path d="M24 45q8 6 16 0" stroke="#fff" stroke-width="2" fill="none" opacity=".55"/>`; // 连衣裙
+    case 6: return base + `<path d="M20 50h24" stroke="#fff" stroke-width="2.4" opacity=".7"/>`; // 运动装
+    case 7: return base + `<path d="M25 48q7 5 14 0" stroke="${shade(color,20)}" stroke-width="2" fill="none" opacity=".6"/>`; // 居家服
+    default: return base + `<path d="M27 45l5 4 5-4" stroke="#fff" stroke-width="2" fill="none" opacity=".5" stroke-linecap="round" stroke-linejoin="round"/>`; // T恤
   }
 }
 function avatarSVG(char) {
   const style = clamp(Number(char && char.hair) || 0, 0, HAIR_STYLES.length - 1);
   const color = (char && char.color) || CHAR_COLORS[0];
+  const outfit = outfitOf(char);
   return `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     ${hairBack(style)}
-    <path d="M12 64c0-12 8-20 20-20s20 8 20 20Z" fill="${color}" stroke="#3b3029" stroke-width="2.2" stroke-linejoin="round"/>
-    <path d="M27 45l5 4 5-4" stroke="#fff" stroke-width="2" fill="none" opacity=".5" stroke-linecap="round" stroke-linejoin="round"/>
+    ${avatarTopSVG(outfit, color)}
     <rect x="28.6" y="38" width="6.8" height="8.5" rx="3.2" fill="#f3cfb6" stroke="#3b3029" stroke-width="2"/>
     <ellipse cx="32" cy="27" rx="12" ry="13" fill="#f6d6bf" stroke="#3b3029" stroke-width="2.2"/>
     ${hairFront(style)}
@@ -1222,7 +1463,18 @@ function avatarSVG(char) {
 function markerSVG(char, pose, iconName) {
   const c = (char && char.color) || '#D97757';
   const hair = clamp(Number(char && char.hair) || 0, 0, HAIR_STYLES.length - 1);
+  const outfit = outfitOf(char);
   const skin = '#f7d9c4', line = '#463830', pants = '#4c413a';
+  /* 衣服上的小细节，叠在身体颜色之上 */
+  let outfitAccent = '';
+  if (pose !== 'lie') {
+    if (outfit === 1) outfitAccent = `<path d="M0 -26 L0 -13" stroke="#fffdf8" stroke-width="1.8" opacity=".9"/><path d="M-2 -25 L0 -21 L2 -25" fill="#fffdf8" opacity=".9"/>`;
+    else if (outfit === 3) outfitAccent = `<path d="M-4 -24 q4 4 8 0" stroke="${shade(c,25)}" stroke-width="1.6" fill="none"/>`;
+    else if (outfit === 4) outfitAccent = `<path d="M-2 -25 L0 -19 L2 -25" fill="#fffdf8" opacity=".9"/><path d="M0 -19 L0 -13" stroke="#3b3029" stroke-width="1" opacity=".55"/>`;
+    else if (outfit === 5) outfitAccent = `<path d="M-4 -25 q4 3 8 0" stroke="#fff" stroke-width="1.5" fill="none" opacity=".6"/>`;
+    else if (outfit === 6) outfitAccent = `<path d="M-4 -20 h8" stroke="#fff" stroke-width="1.8" opacity=".65"/>`;
+    else if (outfit === 2) outfitAccent = `<path d="M-4 -19 q4 2.4 8 0" stroke="${shade(c,-18)}" stroke-width="1.4" fill="none" opacity=".7"/>`;
+  }
   let body = '', topY = -56, headY = -35, bubbleY = -36;
   if (pose === 'sit') {
     headY = -31; topY = -52; bubbleY = -32;
@@ -1259,6 +1511,10 @@ function markerSVG(char, pose, iconName) {
   else if (hair === 9) hairShape = `${cap}<circle cx="-8.5" cy="-32" r="2.8" fill="${H}"/><circle cx="8.5" cy="-32" r="2.8" fill="${H}"/>`; // 双马尾
   else if (hair === 10) hairShape = `<path d="M-7.6 -37h15.2v3.4q-7.6-2.4-15.2 0Z" fill="${H}"/><path d="M-7.6 -37v7M7.6 -37v7" stroke="${H}" stroke-width="2.4" stroke-linecap="round"/>`; // 公主切
   else if (hair === 11) hairShape = `<circle cx="-5" cy="-38" r="3.4" fill="${H}"/><circle cx="5" cy="-38" r="3.4" fill="${H}"/><circle cx="0" cy="-40" r="3.6" fill="${H}"/>${cap}`; // 蓬松卷
+  else if (hair === 12) hairShape = `${cap}<path d="M-7 -35 q3 3 7 1 t7 -1" stroke="${H}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`; // 空气刘海
+  else if (hair === 13) hairShape = `<path d="M-7.4 -35c0-4.4 3-7.4 7.4-7.4s7.4 3 7.4 7.4c-3-3-6-3.5-9-3-2 .2-4 1-5.8 3Z" fill="${H}"/><path d="M-6 -35 q6 -4 12 -1" stroke="${shade(H,22)}" stroke-width="1.4" fill="none"/>`; // 斜刘海短发
+  else if (hair === 14) hairShape = `${cap}<path d="M-8 -34 q-3 8 0 14 M8 -34 q3 8 0 14" stroke="${H}" stroke-width="3.2" fill="none" stroke-linecap="round"/>`; // 麻花辫
+  else if (hair === 15) hairShape = `<circle cx="-5" cy="-38" r="3" fill="${H}"/><circle cx="3" cy="-40" r="3.4" fill="${H}"/>${cap}`; // 自然卷短发
   const hairFinal = pose === 'lie' ? `<g transform="translate(0 -27)">${hairShape}</g>` : hairShape;
   const eyes = pose === 'lie'
     ? `<path d="M-4 ${headY + 1} q1.6 1.3 3.2 0 M0.8 ${headY + 1} q1.6 1.3 3.2 0" stroke="#463830" stroke-width="1.2" fill="none" stroke-linecap="round"/>`
@@ -1266,9 +1522,10 @@ function markerSVG(char, pose, iconName) {
   const name = esc(char.name || '住客');
   const pillW = Math.max(34, name.length * 12 + 12);
   const ic = ICONS[iconName] || ICONS.spark;
-  return `<g class="person" data-char="${esc(char.id)}">
+  return `<g class="person" data-char="${esc(char.id)}"><g transform="scale(0.8)">
     <ellipse cx="0" cy="1" rx="11.5" ry="3.8" fill="#2f2115" opacity=".16"/>
     ${body}
+    ${outfitAccent}
     <circle cx="0" cy="${headY}" r="7.6" fill="${skin}" stroke="${line}" stroke-width="1.9"/>
     ${hairFinal}
     ${eyes}
@@ -1279,13 +1536,79 @@ function markerSVG(char, pose, iconName) {
       <circle r="11" fill="#fffdf8" stroke="#e7dac8" stroke-width="1.4"/>
       <g transform="translate(-8 -8) scale(0.667)" fill="none" stroke="#4b3b2f" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${ic}</g>
     </g>
-  </g>`;
+  </g></g>`;
 }
 
 /* ------------------------------------------------------------
    4. houses: one / two / three bedrooms
    ------------------------------------------------------------ */
 const HOUSE_W = 720, HOUSE_H = 480, STAGE_OX = 50, STAGE_OY = 40;
+/* 面积(㎡)与视觉缩放：小户型明显更小，大平层/别墅铺满画面。
+   仅影响 viewBox（整体缩放），不改房间坐标，人物定位不受影响。 */
+const AREA_MAP = {
+  studio: { area: 32, scale: 0.70 }, apartment: { area: 48, scale: 0.78 },
+  share: { area: 70, scale: 0.86 }, compact2: { area: 66, scale: 0.85 },
+  family2: { area: 92, scale: 0.93 }, family3: { area: 120, scale: 1.0 },
+  flat: { area: 180, scale: 1.0 }, villa: { area: 320, scale: 1.0 }
+};
+function viewBoxFor(house, opts) {
+  const base = { x: 40, y: 38, w: 748, h: 516 };
+  const am = AREA_MAP[house && house.family] || { scale: 1 };
+  let s = am.scale || 1;
+  /* 缩略图/小卡片里不要再叠一层缩放，避免缩得看不清 */
+  if (opts && (opts.mini || opts.thumb)) s = Math.max(s, 0.9);
+  if (opts && opts.noScale) s = 1;
+  if (s >= 1) return `${base.x} ${base.y} ${base.w} ${base.h}`;
+  const cx = base.x + base.w / 2, cy = base.y + base.h / 2;
+  const w = base.w / s, h = base.h / s;
+  return `${(cx - w / 2).toFixed(1)} ${(cy - h / 2).toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`;
+}
+
+/* ------------------------------------------------------------
+   户型轮廓：照真实户型图做「阶梯凹凸」，不再是规整长方形。
+   每边可给一个凹口或凸台：[起点, 终点, 深度]
+     顶/左/底边的正深度 = 向内凹；右边正深度 = 向外凸出（阳台/飘窗）。
+   房间坐标仍铺满 720x480（人物定位/寻路不变），地面与外墙按多边形裁切。
+   ------------------------------------------------------------ */
+const OUTLINE_CFG = {
+  studio:    { top:[210,330,44], right:[150,290,16], bottom:[470,600,36], left:[320,480,50] },
+  apartment: { top:[268,402,50], right:[120,260,-42], bottom:[300,440,-26], left:[300,470,46] },
+  share:     { top:[170,300,40], right:[190,330,16], bottom:[430,580,44], left:[120,260,-30] },
+  compact2:  { top:[300,430,46], right:[90,220,-38], bottom:[180,340,34], left:[330,480,52] },
+  family2:   { top:[190,320,42], right:[140,300,16], bottom:[420,560,-24], left:[100,250,-28] },
+  family3:   { top:[250,390,50], right:[180,320,16], bottom:[460,620,40], left:[260,430,-26] },
+  flat:      { top:[160,300,38], right:[120,260,-40], bottom:[380,560,46], left:[180,340,-28] },
+  'villa:B1':{ top:[220,360,46], right:[160,320,16], bottom:[420,580,38], left:[300,470,-26] },
+  'villa:1F':{ top:[150,310,42], right:[130,290,16], bottom:[330,500,-28], left:[240,420,-30] },
+  'villa:2F':{ top:[300,440,48], right:[170,330,16], bottom:[200,380,36], left:[100,260,44] }
+};
+function makeOutline(c) {
+  const W = HOUSE_W, H = HOUSE_H, p = [];
+  const push = (x, y) => p.push([x, y]);
+  push(0, 0);
+  if (c.top) { const [a, b, d] = c.top; push(a, 0); push(a, d); push(b, d); push(b, 0); }
+  push(W, 0);
+  if (c.right) { const [a, b, d] = c.right; push(W, a); push(W + d, a); push(W + d, b); push(W, b); }
+  push(W, H);
+  if (c.bottom) { const [a, b, d] = c.bottom; push(b, H); push(b, H - d); push(a, H - d); push(a, H); }
+  push(0, H);
+  if (c.left) { const [a, b, d] = c.left; push(0, b); push(d, b); push(d, a); push(0, a); }
+  return p;
+}
+function houseOutlinePoints(house) {
+  const key = (house && house.family === 'villa' && house.level) ? ('villa:' + house.level) : (house && house.family);
+  return makeOutline(OUTLINE_CFG[key] || OUTLINE_CFG.studio);
+}
+function pointsAttr(pts) { return pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' '); }
+/* 轮廓底部在 x 处的实际 y（入户标记跟着凹口/凸台走，不悬空） */
+function bottomYAt(pts, xq) {
+  let best = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[i], b = pts[(i + 1) % pts.length];
+    if (Math.abs(a[1] - b[1]) < 0.01 && xq >= Math.min(a[0], b[0]) - 1 && xq <= Math.max(a[0], b[0]) + 1) best = Math.max(best, a[1]);
+  }
+  return best || HOUSE_H;
+}
 
 function wallSegs(x1, y1, x2, y2, gaps) {
   const horizontal = Math.abs(y1 - y2) < 0.001;
@@ -1301,6 +1624,14 @@ function wallSegs(x1, y1, x2, y2, gaps) {
   if (cur < end) segs.push(horizontal ? { x1: cur, y1, x2: end, y2: y1 } : { x1, y1: cur, x2: x1, y2: end });
   return segs;
 }
+
+function bedCapacityOfRooms(rooms, bedrooms) {
+  let cap = 0;
+  (bedrooms || []).forEach(k => { const r = rooms && rooms[k]; cap += r ? bedCapOf(r) : 1; });
+  return cap || (bedrooms ? bedrooms.length : 1);
+}
+function bedCapOf(r) { return bedCapOfType(bedTypeFor(r)); }
+function bedCapOfType(t) { return t === 'double' ? 3 : t === 'twin' ? 2 : 1; }
 
 function makeHouse(spec) {
   const walls = [];
@@ -1320,7 +1651,9 @@ function makeHouse(spec) {
     desc: spec.desc, tags: spec.tags, styleId: spec.styleId, diningRoom,
     rooms: spec.rooms, walls, doors: spec.doors, windows: spec.windows,
     furniture: spec.furniture, spots: spec.spots, entry: spec.entry,
-    bedrooms: spec.bedrooms, bedCount: spec.bedrooms.length, capacity: spec.bedrooms.length
+    bedroomTypes: spec.bedroomTypes || {},
+    bedrooms: spec.bedrooms, bedCount: spec.bedrooms.length,
+    capacity: spec.capacity !== undefined ? spec.capacity : bedCapacityOfRooms(spec.rooms, spec.bedrooms)
   };
 }
 
@@ -1537,11 +1870,13 @@ function furnishRoom(r, key) {
     S.mirror = [{ x: x + w - pad - 25, y: y + pad + 50 }];
     S.toilet = [{ x: x + w - pad - 24, y: y + h - pad - 12 }];
   } else if (kind === 'bed') {
-    const twin = r.variant === 'twin', kids = r.variant === 'kids';
-    const bw = Math.max(66, Math.min(twin ? 84 : 118, w - pad * 2 - 46));
+    const btype = bedTypeFor(r), kids = r.variant === 'kids';
+    const avail = w - pad * 2 - 46;
+    /* 双人床更宽，能并排放下最多三个人；单人床/儿童房窄一些 */
+    const bw = Math.max(66, Math.min(btype === 'double' ? 152 : btype === 'twin' ? 84 : 100, avail));
     const bh = Math.max(96, Math.min(156, h - pad * 2 - 66));
     const by = y + pad + 30;
-    if (twin) {
+    if (btype === 'twin') {
       const gap = 10, total = bw * 2 + gap, bx = cx - total / 2;
       F.push({ type: 'bed', x: bx, y: by, w: bw, h: bh, variant: 1 });
       F.push({ type: 'bed', x: bx + bw + gap, y: by, w: bw, h: bh, variant: 0 });
@@ -1550,9 +1885,14 @@ function furnishRoom(r, key) {
         { x: bx + bw + gap + bw / 2, y: by + bh * 0.6, lieY: by + bh * 0.44 }
       ];
     } else {
-      const bx = x + pad;
-      F.push({ type: 'bed', x: bx, y: by, w: bw, h: bh, variant: kids ? 1 : 0 });
-      S['bed_' + key] = [{ x: bx + bw / 2, y: by + bh * 0.6, lieY: by + bh * 0.44 }];
+      const bx = cx - bw / 2;
+      F.push({ type: 'bed', x: bx, y: by, w: bw, h: bh, variant: kids ? 1 : 0, wide: btype === 'double' });
+      const n = bedCapOfType(btype);
+      S['bed_' + key] = [];
+      for (let si = 0; si < n; si++) {
+        const f = n === 1 ? 0.5 : (si + 1) / (n + 1);
+        S['bed_' + key].push({ x: bx + bw * f, y: by + bh * 0.6, lieY: by + bh * 0.44 });
+      }
     }
     const ww = Math.min(70, w * 0.3), wx = x + w - pad - ww, wy = y + pad + 30;
     F.push({ type: 'wardrobe', x: wx, y: wy, w: ww, h: 42 });
@@ -1610,7 +1950,106 @@ function furnishRoom(r, key) {
     const steps = 8, sw = (w - 2 * pad) / steps, sh = (h - 2 * pad) / steps;
     for (let i = 0; i < steps; i++) F.push({ type: 'stairStep', x: x + pad + i * sw, y: y + h - pad - (i + 1) * sh, w: sw, h: sh + 1 });
   }
+  layoutFurniture(F, S, r);
   return { F, S };
+}
+
+/* ------------------------------------------------------------
+   Furniture layout: 每件家具等比缩小到 50%，尽量贴墙，彼此不重叠。
+   绘制时用 <g transform="… scale(.5)"> 包住整件家具，内部细节等比缩放；
+   这里只算出缩放后的中心位置（f.tx/f.ty）与站位坐标。
+   ------------------------------------------------------------ */
+const FURN_SCALE = 0.5;
+const FURN_SOFT = { rug: 1, roundRug: 1, mat: 1, stairStep: 1 }; /* 地毯/楼梯不参与避让 */
+const FURN_CENTER = { car: 1 }; /* 车库里的车保持居中 */
+function furnBox(f) {
+  if (typeof f.w === 'number' && typeof f.h === 'number') {
+    /* 餐桌两侧的椅子画在 rect 之外，包围盒要算进去 */
+    const ex = f.type === 'diningTable' ? 25 : 0, ey = f.type === 'diningTable' ? 11 : 0;
+    return { ax: f.x + f.w / 2, ay: f.y + f.h / 2, hw: f.w / 2 + ex, hh: f.h / 2 + ey };
+  }
+  if (f.type === 'roundRug') return { ax: f.x, ay: f.y, hw: f.r || 24, hh: f.r || 24 };
+  if (f.type === 'plant') { const q = (f.size || 26) * 0.36; return { ax: f.x, ay: f.y, hw: q, hh: q }; }
+  if (f.type === 'chair') return { ax: f.x, ay: f.y, hw: 11, hh: 11 };
+  return { ax: f.x, ay: f.y, hw: 12, hh: 12 };
+}
+function overlapArea(a, b) {
+  const ox = a.hw + b.hw + 3 - Math.abs(a.tx - b.tx);
+  const oy = a.hh + b.hh + 3 - Math.abs(a.ty - b.ty);
+  return ox > 0 && oy > 0 ? ox * oy : 0;
+}
+function layoutFurniture(F, S, r) {
+  const s = FURN_SCALE, cx = r.x + r.w / 2, cy = r.y + r.h / 2, edge = 18;
+  const boxes = F.map(f => {
+    const b = furnBox(f);
+    return {
+      f, ax: b.ax, ay: b.ay,
+      hw: Math.max(3, b.hw * s), hh: Math.max(3, b.hh * s),
+      soft: !!FURN_SOFT[f.type], center: !!FURN_CENTER[f.type], tx: 0, ty: 0
+    };
+  });
+  const clampX = q => clamp(q.tx, r.x + q.hw + edge, Math.max(r.x + q.hw + edge, r.x + r.w - q.hw - edge));
+  const clampY = q => clamp(q.ty, r.y + q.hh + edge, Math.max(r.y + q.hh + edge, r.y + r.h - q.hh - edge));
+  boxes.forEach(b => {
+    if (b.soft || b.center) { b.tx = b.soft ? b.ax : cx; b.ty = b.soft ? b.ay : cy; return; }
+    /* 按原始位置找最近的墙，缩放后把家具贴过去 */
+    const dl = b.ax - r.x, dr = r.x + r.w - b.ax, dt = b.ay - r.y, db = r.y + r.h - b.ay;
+    const m = Math.min(dl, dr, dt, db);
+    if (m === dt) { b.tx = b.ax; b.ty = r.y + b.hh + edge; }
+    else if (m === db) { b.tx = b.ax; b.ty = r.y + r.h - b.hh - edge; }
+    else if (m === dl) { b.ty = b.ay; b.tx = r.x + b.hw + edge; }
+    else { b.ty = b.ay; b.tx = r.x + r.w - b.hw - edge; }
+    b.tx = clampX(b); b.ty = clampY(b);
+  });
+  const hard = boxes.filter(b => !b.soft);
+  for (let pass = 0; pass < 40; pass++) {
+    let moved = false;
+    for (let i = 0; i < hard.length; i++) for (let j = i + 1; j < hard.length; j++) {
+      const a = hard[i], b = hard[j];
+      const ox = a.hw + b.hw + 3 - Math.abs(a.tx - b.tx);
+      const oy = a.hh + b.hh + 3 - Math.abs(a.ty - b.ty);
+      if (ox <= 0 || oy <= 0) continue;
+      moved = true;
+      if (ox < oy) {
+        const d = a.tx <= b.tx ? -1 : 1, p = ox / 2 + 0.5;
+        a.tx += d * p; b.tx -= d * p;
+      } else {
+        const d = a.ty <= b.ty ? -1 : 1, p = oy / 2 + 0.5;
+        a.ty += d * p; b.ty -= d * p;
+      }
+      a.tx = clampX(a); a.ty = clampY(a); b.tx = clampX(b); b.ty = clampY(b);
+    }
+    if (!moved) break;
+  }
+  /* 收尾：仍挤在一起的，在房间内采样一个重叠最小的位置（优先靠墙） */
+  hard.forEach(b => {
+    const cur = hard.reduce((n, o) => n + (o === b ? 0 : overlapArea(b, o)), 0);
+    if (cur <= 0) return;
+    let best = null, bestCost = Infinity;
+    for (let gx = 0; gx <= 8; gx++) for (let gy = 0; gy <= 8; gy++) {
+      const cand = { tx: b.tx, ty: b.ty, hw: b.hw, hh: b.hh };
+      cand.tx = clampX({ tx: r.x + edge + b.hw + (r.w - 2 * (edge + b.hw)) * gx / 8, hw: b.hw });
+      cand.ty = clampY({ ty: r.y + edge + b.hh + (r.h - 2 * (edge + b.hh)) * gy / 8, hh: b.hh });
+      const wall = Math.min(cand.tx - r.x, r.x + r.w - cand.tx, cand.ty - r.y, r.y + r.h - cand.ty);
+      const cost = hard.reduce((n, o) => n + (o === b ? 0 : overlapArea(cand, o)), 0) * 100
+        + 0.04 * Math.hypot(cand.tx - b.tx, cand.ty - b.ty) + wall * 0.02;
+      if (cost < bestCost) { bestCost = cost; best = cand; }
+    }
+    if (best) { b.tx = best.tx; b.ty = best.ty; }
+  });
+  boxes.forEach(b => { b.f.scale = b.f.type === 'stairStep' ? 1 : s; b.f.tx = b.tx; b.f.ty = b.ty; });
+  /* 人物站位跟着对应家具一起移动、一起缩小 */
+  for (const k in S) S[k] = S[k].map(p => {
+    let best = null, bd = Infinity;
+    boxes.forEach(b => { const d = Math.hypot(p.x - b.ax, p.y - b.ay); if (d < bd) { bd = d; best = b; } });
+    const q = Object.assign({}, p);
+    if (best) {
+      q.x = best.tx + (p.x - best.ax) * s;
+      q.y = best.ty + (p.y - best.ay) * s;
+      if (typeof p.lieY === 'number') q.lieY = best.ty + (p.lieY - best.ay) * s;
+    } else { q.x = cx + (p.x - cx) * 0.9; q.y = cy + (p.y - cy) * 0.9; }
+    return q;
+  });
 }
 
 /* build one floor as a self-contained house-like object */
@@ -1625,11 +2064,13 @@ function floorFromRooms(meta, roomsArr, seed, paletteId, tpl) {
     for (const k in got.S) if (!spots[k]) spots[k] = got.S[k];
   });
   const bedrooms = roomsArr.filter(r => r.kind === 'bed').map(r => r.key);
+  const bedroomTypes = {};
+  bedrooms.forEach(bk => { if (rooms[bk]) bedroomTypes[bk] = bedTypeFor(rooms[bk]); });
   const h = makeHouse({
     seed, family: tpl.key, sizeName: tpl.sizeName, familyName: tpl.familyName,
     desc: tpl.desc, tags: tpl.tags, styleId: paletteId || tpl.styleId,
     rooms, wallSpecs: topo.wallSpecs, doors: topo.doors, windows: topo.windows,
-    furniture, spots, entry: topo.entry, bedrooms
+    furniture, spots, entry: topo.entry, bedrooms, bedroomTypes
   });
   h.level = meta.level || '';
   h.floorName = meta.name || '';
@@ -1649,7 +2090,12 @@ function buildLayoutHouse(tpl, seed, paletteId) {
     const first = floors[0];
     /* the 1F floor (or first) is the cover shown on selection screens */
     const cover = floors.find(f => f.level === '1F') || first;
-    const cap = bedrooms.length;
+    let cap = 0;
+    const bTypes = {};
+    floors.forEach(fh => (fh.bedrooms || []).forEach(bk => {
+      const r = fh.rooms[bk]; cap += r ? bedCapOf(r) : 1;
+      if (r) bTypes[bk] = bedTypeFor(r);
+    }));
     return {
       id: 'h_' + seed, seed, seedBase: seed, family: tpl.key, sizeName: tpl.sizeName, familyName: tpl.familyName,
       desc: tpl.desc, tags: tpl.tags, styleId: paletteId || tpl.styleId,
@@ -1657,7 +2103,7 @@ function buildLayoutHouse(tpl, seed, paletteId) {
       /* compatibility top-level fields mirror the first floor */
       rooms: first.rooms, walls: first.walls, doors: first.doors, windows: first.windows,
       furniture: first.furniture, spots: first.spots, entry: first.entry, diningRoom: cover.diningRoom,
-      bedrooms, bedCount: cap, capacity: cap
+      bedrooms, bedroomTypes: bTypes, bedCount: bedrooms.length, capacity: cap || bedrooms.length
     };
   }
   const h = floorFromRooms({}, tpl.rooms, seed, paletteId, tpl);
@@ -1699,6 +2145,15 @@ function applyRoomNames(house) {
    5. house SVG rendering
    ------------------------------------------------------------ */
 function renderFurniture(f, P) {
+  const body = renderFurnitureBody(f, P);
+  if (!body) return '';
+  const s = typeof f.scale === 'number' ? f.scale : 1;
+  if (s === 1 || typeof f.tx !== 'number' || typeof f.ty !== 'number') return body;
+  const b = furnBox(f);
+  const dx = f.tx - s * b.ax, dy = f.ty - s * b.ay;
+  return `<g transform="translate(${Math.round(dx * 100) / 100} ${Math.round(dy * 100) / 100}) scale(${s})">${body}</g>`;
+}
+function renderFurnitureBody(f, P) {
   const x = f.x, y = f.y, w = f.w, h = f.h;
   const r = (n) => Math.round(n * 10) / 10;
   switch (f.type) {
@@ -2036,15 +2491,26 @@ function houseSVG(house, opts) {
   (house.furniture || []).forEach(f => { furn += renderFurniture(f, P); });
   (house.doors || []).forEach(d => { doors += renderDoor(d, P); });
   (house.windows || []).forEach(w => { wins += renderWindow(w, P); });
-  const outer = `<rect x="0" y="0" width="720" height="480" fill="none" stroke="${P.wall}" stroke-width="14" stroke-linejoin="round"/>`;
+  /* 不规则外轮廓：地面/家具裁进多边形，外墙沿多边形走 */
+  const outlinePts = houseOutlinePoints(house);
+  const outlineStr = pointsAttr(outlinePts);
+  const clipId = prefix + '-outline-clip';
+  defs += `<clipPath id="${clipId}"><polygon points="${outlineStr}"/></clipPath>`;
+  const outer = `<polygon points="${outlineStr}" fill="none" stroke="${P.wall}" stroke-width="14" stroke-linejoin="round"/>`;
+  const shadowPts = outlinePts.map(p => [p[0] + 6, p[1] + 8]);
+  const shadow = `<polygon points="${pointsAttr(shadowPts)}" fill="${P.shadow}" opacity=".16"/>`;
   const inner = (house.walls || []).map(w => `<line x1="${w.x1}" y1="${w.y1}" x2="${w.x2}" y2="${w.y2}" stroke="${P.wall}" stroke-width="9" stroke-linecap="butt"/>`).join('');
-  const entryMark = opts.hideEntryMark ? '' : `<g class="entry-mark"><rect x="${house.entry.x - 25}" y="487" width="50" height="19" rx="9.5" fill="#fffdf8" stroke="#d8c8b2" stroke-width="1.2"/><text x="${house.entry.x}" y="500.5" text-anchor="middle" font-size="10.5" font-weight="700" fill="#7a6a58" letter-spacing="1">入 户</text></g>`;
+  const emY = bottomYAt(outlinePts, house.entry.x) + 7;
+  const entryMark = opts.hideEntryMark ? '' : `<g class="entry-mark"><rect x="${house.entry.x - 25}" y="${emY}" width="50" height="19" rx="9.5" fill="#fffdf8" stroke="#d8c8b2" stroke-width="1.2"/><text x="${house.entry.x}" y="${emY + 13.5}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#7a6a58" letter-spacing="1">入 户</text></g>`;
+  /* 凸出的阳台/飘窗区域也要有地面，不能露出空白 */
+  const floorBase = `<rect x="-24" y="-24" width="${HOUSE_W + 48}" height="${HOUSE_H + 60}" fill="${P.floors.living}"/>`;
   const people = opts.people ? '<g class="people-layer"></g><g class="pets-layer"></g>' : '';
-  return `<svg viewBox="40 38 748 516" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(house.sizeName || '小屋')}户型图">
+  return `<svg viewBox="${viewBoxFor(house, opts)}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(house.sizeName || '小屋')}户型图">
     <defs>${defs}</defs>
     <g transform="translate(${STAGE_OX} ${STAGE_OY})">
-      <rect x="6" y="10" width="720" height="480" rx="8" fill="${P.shadow}" opacity=".14"/>
-      ${floors}${floorLines}${marks}${furn}${outer}${inner}${wins}${entryMark}${people}
+      ${shadow}
+      <g clip-path="url(#${clipId})">${floorBase}${floors}${floorLines}${marks}${furn}${inner}${wins}</g>
+      ${outer}${entryMark}${people}
     </g>
   </svg>`;
 }
@@ -2432,9 +2898,16 @@ function activityWeight(act, pool, char, ctx) {
 
 function wfhText(char, rng, part) {
   const occ = char.occupation;
+  const od = occOf(char);
+  if (od.custom) {
+    const ph = od.phraseMap || {};
+    const act = (part === 'am' ? (ph.am || od.homeLabel) : (ph.pm || od.homeLabel));
+    const tail = part === 'pm2' ? '，忙完这阵才停下来歇了口气。' : '，一晃就过去了。';
+    return `${act}${tail}`;
+  }
   const set = HOME_TEXT[occ];
   if (set && set[part]) return rng.pick(set[part]);
-  const label = (OCCUPATIONS[occ] && OCCUPATIONS[occ].homeLabel) || '忙手头的事';
+  const label = od.homeLabel || '忙手头的事';
   const generic = {
     am: [`${label}，一上午很快就过去了。`, `一整个上午都在${label}，只起来倒过一次水。`],
     pm: [`${label}，抬头时窗外已经斜了。`, `下午继续${label}，时间过得比想象中快。`],
@@ -2445,6 +2918,11 @@ function wfhText(char, rng, part) {
 }
 function outsideWorkText(char, work, rng) {
   const occ = char.occupation;
+  const od = occOf(char);
+  if (od.custom) {
+    const acts = (od.outPhrases && od.outPhrases.length) ? od.outPhrases : [od.outLabel || '忙工作'];
+    return rng.pick(acts.map(a => `${a}，忙起来时间过得飞快。`));
+  }
   const label = work.outLabel || '';
   if (occ === 'nurse') return label.includes('晚班')
     ? rng.pick(['晚班的人流一直没断过，等坐下来时窗外已经黑透了。', '值了一整晚的班，走廊的灯一直亮着。'])
@@ -2507,7 +2985,7 @@ function buildSchedule(char, dayIndex, dateStr, opts) {
   const bedroom = opts.bedroom || 'bed1';
   const rng = makeRng(hashStr(char.id + '#' + dayIndex + '#sched'));
   const H = char.hobbies || [], T = char.traits || [], B = char.habits || [];
-  const occ = OCCUPATIONS[char.occupation] || OCCUPATIONS.writer || OCCUPATIONS.student;
+  const occ = occOf(char);
   const dow = parseISO(dateStr).getDay();
   const weekend = dow === 0 || dow === 6;
   const blocks = [];
@@ -2555,8 +3033,10 @@ function buildSchedule(char, dayIndex, dateStr, opts) {
         work = { kind: 'outside', start: sh.start, end: sh.end, outLabel: sh.label, place: occ.place, commuteBefore: 15, commuteAfter: 15 };
       }
     } else {
-      /* outside / hybrid / flex 都以在家为主，偶尔出门 */
-      if (rng.chance(0.84)) work = homeWork();
+      /* 自定义职业按描述里的外出强度决定在不在家；预设职业仍以在家为主便于观察 */
+      let outChance = 0.16;
+      if (occ.custom) outChance = occ.mode === 'outside' ? 0.7 : occ.mode === 'hybrid' ? 0.45 : 0.15;
+      if (rng.chance(1 - outChance)) work = homeWork();
       else work = { kind: 'outside', start: ws + rng.int(-8, 18), end: we + rng.int(-12, 18), outLabel: occ.outLabel, place: occ.place, commuteBefore: rng.int(15, 21), commuteAfter: rng.int(14, 20) };
     }
   }
@@ -2848,6 +3328,70 @@ function migrateRels(rels) {
   return out;
 }
 function isBedroom(room) { return typeof room === 'string' && room.indexOf('bed') === 0; }
+/* ---------- 睡觉分房：情侣/订婚/结婚/恩爱同床，吵架或好感低就分床 ----------
+   返回 { assign: charId→bedroomKey, shared: charId→mateId } */
+const BED_INTIMATE = ['couple', 'engaged', 'married', 'loving'];
+function isIntimateRel(r) { return relKeysOf(r).some(k => BED_INTIMATE.includes(k)); }
+function bedPlanFor(obs) {
+  const house = obs.house || {};
+  const beds = (house.bedrooms && house.bedrooms.length) ? house.bedrooms.slice() : ['bed1'];
+  const bTypes = house.bedroomTypes || {};
+  const capOf = bk => {
+    const r = house.rooms && house.rooms[bk];
+    const t = bTypes[bk] || (r ? bedTypeFor(r) : 'double');
+    return bedCapOfType(t);
+  };
+  const res = obs.residents || [];
+  const assign = {}, shared = {};
+  const assignMap = obs.roomAssign || {};
+  const taken = {};   /* bedroom -> [charId] (occupants) */
+  beds.forEach(b => taken[b] = []);
+  const occupants = b => taken[b] ? taken[b].length : 0;
+  const roomFor = (preferred) => {
+    if (preferred && beds.includes(preferred) && occupants(preferred) < capOf(preferred)) return preferred;
+    /* 优先住得下、且已有人（尽量拼房）的房间，再找空房间 */
+    const withRoom = beds.filter(b => occupants(b) > 0 && occupants(b) < capOf(b));
+    if (withRoom.length) return withRoom[0];
+    const empty = beds.filter(b => occupants(b) === 0 && capOf(b) >= 1);
+    if (empty.length) return empty[0];
+    for (const b of beds) if (occupants(b) < capOf(b)) return b;
+    return beds.reduce((m, b) => occupants(b) > occupants(m) ? b : m, beds[0]);
+  };
+
+  /* 1) 先确定亲密同床对：双方关系含情侣/订婚/结婚/恩爱，且好感足够 */
+  const bonded = new Set();
+  const pairs = [];
+  for (let i = 0; i < res.length; i++) for (let j = i + 1; j < res.length; j++) {
+    const a = res[i], b = res[j];
+    if (bonded.has(a.id) || bonded.has(b.id)) continue;
+    const rab = obs.rels && obs.rels[dirKeyOf(a.id, b.id)];
+    const rba = obs.rels && obs.rels[dirKeyOf(b.id, a.id)];
+    if (!isIntimateRel(rab) && !isIntimateRel(rba)) continue;
+    const sab = relBaseDir(obs, a.id, b.id), sba = relBaseDir(obs, b.id, a.id);
+    const score = Math.round((sab + sba) / 2);
+    if (score < 32) continue; /* 吵架/好感低就分床 */
+    pairs.push([a, b]); bonded.add(a.id); bonded.add(b.id);
+  }
+
+  /* 2) 先安置亲密对（同一房间同床），尊重用户给第一人的指定房间 */
+  pairs.forEach(([a, b]) => {
+    const pref = assignMap[a.id] || assignMap[b.id];
+    let room = (pref && beds.includes(pref) && capOf(pref) - occupants(pref) >= 2) ? pref : null;
+    if (!room) room = beds.find(bk => capOf(bk) - occupants(bk) >= 2) || roomFor(pref);
+    assign[a.id] = room; assign[b.id] = room;
+    shared[a.id] = b.id; shared[b.id] = a.id;
+    (taken[room] || (taken[room] = [])).push(a.id, b.id);
+  });
+
+  /* 3) 其余人按用户指定房间 / 容量分配 */
+  res.forEach(c => {
+    if (assign[c.id]) return;
+    const room = roomFor(assignMap[c.id]);
+    assign[c.id] = room;
+    (taken[room] || (taken[room] = [])).push(c.id);
+  });
+  return { assign, shared };
+}
 
 function compatOf(a, b) {
   let s = 0;
@@ -3095,69 +3639,130 @@ function dailyDrift(obs, dayIndex) {
   }
 }
 /* ------------------------------------------------------------
-   7b. pets: names & affection toward every household member
+   7b. pets: each pet is an independent being with its own name,
+   schedule and two-way affection (pet→person and person→pet).
+   一人可养多只；每只宠物是独立实体，有自己的活动与路线。
    ------------------------------------------------------------ */
-function petKeyOf(ownerId, memberId) { return ownerId + '>' + memberId; }
-function petOwners(obs) {
-  return (obs && Array.isArray(obs.residents) ? obs.residents : []).filter(c => c && c.pet && c.pet !== 'none' && PETS[c.pet]);
+function petDefaultName(p) { return (PETS[p.type || p.pet] && PETS[p.type || p.pet].name) || '小家伙'; }
+/* 把所有住客名下的宠物摊平成一个独立列表（每只带 ownerId） */
+function allPets(obs) {
+  if (!obs || !Array.isArray(obs.residents)) return [];
+  const out = [];
+  obs.residents.forEach(c => {
+    if (Array.isArray(c.pets)) {
+      c.pets.forEach((p, i) => {
+        if (!p || p.type === 'none' || !PETS[p.type]) return;
+        out.push({ id: p.id || ('pet_' + c.id + '_' + i), type: p.type, name: p.name || PETS[p.type].name, ownerId: c.id, owner: c });
+      });
+    } else if (c.pet && c.pet !== 'none' && PETS[c.pet]) {
+      /* legacy single pet */
+      out.push({ id: 'pet_' + c.id + '_0', type: c.pet, name: c.petName || PETS[c.pet].name, ownerId: c.id, owner: c });
+    }
+  });
+  return out;
 }
-/* default name for a pet kind */
-function petDefaultName(c) { return (PETS[c.pet] && PETS[c.pet].name) || '小家伙'; }
-/* make sure every pet has a name and every pet↔member affection entry exists */
+function petOwners(obs) { return allPets(obs); } /* backwards-compatible alias */
+function findPet(obs, petId) { return allPets(obs).find(p => p.id === petId) || null; }
+/* 把老住客的单个 pet 字段升级为 pets 数组（带稳定 id） */
+function normalizeCharPets(c) {
+  if (!c) return;
+  if (c.pet && c.pet !== 'none' && (!Array.isArray(c.pets) || !c.pets.length)) {
+    c.pets = [{ id: 'pet_' + c.id + '_0', type: c.pet, name: c.petName || (PETS[c.pet] ? PETS[c.pet].name : '小家伙') }];
+  }
+  if (Array.isArray(c.pets)) c.pets = c.pets.filter(p => p && p.type && p.type !== 'none' && PETS[p.type]).map((p, i) => ({ id: p.id || ('pet_' + c.id + '_' + i), type: p.type, name: p.name || PETS[p.type].name }));
+}
+/* 好感度 key：pet→人 与 人→pet 分开存，互不覆盖 */
+function p2hKey(petId, memberId) { return 'p2h|' + petId + '|' + memberId; }
+function h2pKey(memberId, petId) { return 'h2p|' + memberId + '|' + petId; }
+/* 兼容旧 key：老存档里 petAff[ownerId+'>'+memberId] 是宠物对人的分 */
+function migratePetAff(obs) {
+  if (!obs || !obs.petAff) return;
+  const pets = allPets(obs);
+  Object.keys(obs.petAff).forEach(k => {
+    if (k.indexOf('|') >= 0) return;             /* already new-style */
+    const parts = k.split('>');
+    if (parts.length !== 2) return;
+    const legacyOwner = parts[0], member = parts[1];
+    const pet = pets.find(p => p.ownerId === legacyOwner);
+    if (pet) { obs.petAff[p2hKey(pet.id, member)] = obs.petAff[k]; }
+    delete obs.petAff[k];
+  });
+  (obs.petLedger || []).forEach(l => {
+    if (l.key || !l.petKey) return;
+    const parts = String(l.petKey).split('>');
+    const pet = parts.length === 2 ? pets.find(p => p.ownerId === parts[0]) : null;
+    if (pet) { l.key = p2hKey(pet.id, parts[1]); l.dir = 'p2h'; }
+    delete l.petKey;
+  });
+}
+/* ensure every pet↔member (both directions) has a baseline score */
 function ensurePetAff(obs) {
   if (!obs) return;
   if (!obs.petAff) obs.petAff = {};
   if (!obs.petLedger) obs.petLedger = [];
+  migratePetAff(obs);
   const members = obs.residents || [];
-  petOwners(obs).forEach(owner => {
-    if (!owner.petName) owner.petName = petDefaultName(owner);
+  allPets(obs).forEach(pet => {
     members.forEach(m => {
-      const k = petKeyOf(owner.id, m.id);
-      if (obs.petAff[k] === undefined) {
-        let base = 55;
-        if (m.id === owner.id) base = 88;                       /* its own person */
-        else {
-          const r = obs.rels && obs.rels[dirKeyOf(owner.id, m.id)];
-          if (r && relIsWarm(r.key)) base += 10;
-          else if (r && relIsCold(r.key)) base -= 8;
-          if ((m.hobbies || []).includes('宠物') || (m.habits || []).includes('养宠物')) base += 8;
-          base += (hashStr(k) % 11) - 5;
-        }
-        obs.petAff[k] = clamp(base, 20, 95);
+      /* pet → person */
+      let pb = 55;
+      if (m.id === pet.ownerId) pb = 90;
+      else {
+        const r = obs.rels && obs.rels[dirKeyOf(pet.ownerId, m.id)];
+        if (r && relIsWarmAny(r)) pb += 10;
+        else if (r && relIsColdAny(r)) pb -= 8;
+        if ((m.hobbies || []).includes('宠物') || (m.habits || []).includes('养宠物')) pb += 8;
+        pb += (hashStr(pet.id + m.id) % 11) - 5;
       }
+      const pkey = p2hKey(pet.id, m.id);
+      if (obs.petAff[pkey] === undefined) obs.petAff[pkey] = clamp(pb, 20, 95);
+      /* person → pet */
+      let hb = m.id === pet.ownerId ? 90 : 58;
+      if ((m.hobbies || []).includes('宠物')) hb += 10;
+      hb += (hashStr(m.id + pet.id + 'h') % 11) - 5;
+      const hkey = h2pKey(m.id, pet.id);
+      if (obs.petAff[hkey] === undefined) obs.petAff[hkey] = clamp(hb, 20, 95);
     });
   });
 }
-/* affection score of a pet (owned by ownerId) toward a member at a given time */
-function petScoreAt(obs, ownerId, memberId, viewDay, viewTime) {
+/* score of any pet-affection key at a given time */
+function petScoreKey(obs, key, viewDay, viewTime) {
   if (!obs) return 0;
   ensurePetAff(obs);
-  const k = petKeyOf(ownerId, memberId);
-  let s = obs.petAff[k];
+  let s = obs.petAff[key];
   if (s === undefined) return 0;
   (obs.petLedger || []).forEach(l => {
-    if (l.petKey !== k) return;
+    const lk = l.key || l.petKey;
+    if (lk !== key) return;
     if (l.day > viewDay || (l.day === viewDay && l.time > viewTime)) return;
     s += l.delta;
   });
   return clamp(Math.round(s), 0, 100);
 }
-/* daily gentle drift of pet affections */
+function petScoreAt(obs, petId, memberId, viewDay, viewTime) { return petScoreKey(obs, p2hKey(petId, memberId), viewDay, viewTime); }
+function humanPetScoreAt(obs, memberId, petId, viewDay, viewTime) { return petScoreKey(obs, h2pKey(memberId, petId), viewDay, viewTime); }
+/* daily gentle drift of all pet affections (both directions) */
 function petDailyDrift(obs, dayIndex) {
-  const owners = petOwners(obs);
-  if (!owners.length) return;
+  const pets = allPets(obs);
+  if (!pets.length) return;
   const rng = makeRng(hashStr('petdrift#' + dayIndex + '#' + obs.id));
-  owners.forEach(owner => {
-    obs.residents.forEach(m => {
-      const k = petKeyOf(owner.id, m.id);
-      if (obs.petAff[k] === undefined) return;
-      let delta = rng.int(-2, 2);
-      if (m.id === owner.id) delta = Math.max(0, delta);        /* bond with own person rarely fades */
-      if ((m.hobbies || []).includes('宠物')) delta += 1;
-      delta = clamp(delta, -3, 3);
-      if (!delta) return;
-      obs.petLedger.push({ day: dayIndex, time: 740, petKey: k, delta,
-        text: delta > 0 ? `${owner.petName || petDefaultName(owner)}和${m.name}更亲近了一点。` : `${owner.petName || petDefaultName(owner)}和${m.name}有点生疏了。` });
+  const members = obs.residents || [];
+  pets.forEach(pet => {
+    members.forEach(m => {
+      [ p2hKey(pet.id, m.id), h2pKey(m.id, pet.id) ].forEach(key => {
+        const isOwner = m.id === pet.ownerId;
+        if (obs.petAff[key] === undefined) return;
+        let delta = rng.int(-2, 2);
+        if (isOwner) delta = Math.max(0, delta);
+        if ((m.hobbies || []).includes('宠物')) delta += 1;
+        delta = clamp(delta, -3, 3);
+        if (!delta) return;
+        const dir = key.indexOf('p2h|') === 0 ? 'p2h' : 'h2p';
+        const who = dir === 'p2h' ? (pet.name || '宠物') : m.name;
+        const whom = dir === 'p2h' ? m.name : (pet.name || '宠物');
+        obs.petLedger.push({ day: dayIndex, time: 740, key, dir,
+          text: delta > 0 ? `${who}和${whom}更亲近了一点。` : `${who}和${whom}有点生疏了。` });
+      });
     });
   });
 }
@@ -3166,10 +3771,11 @@ function ensureDay(obs, dayIndex) {
   if (obs.days[dayIndex]) return obs.days[dayIndex];
   const dateStr = addDaysISO(obs.startDate, dayIndex);
   const day = { index: dayIndex, date: dateStr, weekday: weekdayName(dateStr), schedules: {}, events: [], log: [] };
-  const beds = (obs.house && obs.house.bedrooms) || ['bed1'];
-  obs.residents.forEach((c, i) => {
-    const bd = beds[Math.min(i, beds.length - 1)];
-    day.schedules[c.id] = buildSchedule(c, dayIndex, dateStr, { bedroom: bd, diningRoom: obs.house && obs.house.diningRoom });
+  const plan = bedPlanFor(obs, dayIndex);
+  day.bedPlan = plan;
+  obs.residents.forEach((c) => {
+    const bd = plan.assign[c.id] || 'bed1';
+    day.schedules[c.id] = buildSchedule(c, dayIndex, dateStr, { bedroom: bd, sharedBed: !!plan.shared[c.id], diningRoom: obs.house && obs.house.diningRoom });
   });
   day.events = buildMoments(obs, day);
   day.log = buildDayLog(obs, day);
@@ -3273,7 +3879,7 @@ function defaultState() {
   return { v: 3, phase: 'landing', houses: [], activeId: null, draft: blankDraft() };
 }
 function blankDraft() {
-  return { roster: [], selectedHouseId: null, selectedResidentIds: [], rels: {} };
+  return { roster: [], selectedHouseId: null, selectedResidentIds: [], rels: {}, roomAssign: {} };
 }
 function currentObs() {
   if (!state || !state.activeId || !Array.isArray(state.houses)) return null;
@@ -3295,6 +3901,26 @@ function migrateV2(s) {
   }
   return { v: 3, phase: s.phase || 'landing', houses, activeId: houses[0] ? houses[0].id : null, draft };
 }
+/* 老存档里的家具没有缩放信息：按新布局规则补一次，让旧小屋也变小、贴墙、不重叠 */
+function migrateFurnitureLayout(obs) {
+  if (!obs || !obs.house) return;
+  const floors = obs.house.isMulti ? (obs.house.floors || []) : [obs.house];
+  floors.forEach(fl => {
+    if (!fl || !Array.isArray(fl.furniture) || !fl.rooms) return;
+    if (fl.furniture.length && fl.furniture.every(f => f && typeof f.scale === 'number')) return;
+    const groups = {};
+    fl.furniture.forEach(f => {
+      const b = furnBox(f);
+      let key = Object.keys(fl.rooms)[0];
+      for (const k in fl.rooms) {
+        const r = fl.rooms[k];
+        if (b.ax >= r.x && b.ax <= r.x + r.w && b.ay >= r.y && b.ay <= r.y + r.h) { key = k; break; }
+      }
+      (groups[key] = groups[key] || []).push(f);
+    });
+    for (const k in groups) if (fl.rooms[k]) layoutFurniture(groups[k], {}, fl.rooms[k]);
+  });
+}
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -3307,17 +3933,20 @@ function loadState() {
     if (!['landing', 'create', 'house', 'observe', 'houses'].includes(s.phase)) s.phase = 'landing';
     if (!s.draft) s.draft = blankDraft();
     if (!Array.isArray(s.draft.roster)) s.draft.roster = [];
+    s.draft.roster.forEach(c => normalizeCharPets(c));
     if (!Array.isArray(s.draft.selectedResidentIds)) s.draft.selectedResidentIds = [];
     if (!s.draft.rels) s.draft.rels = {};
     s.draft.rels = migrateRels(s.draft.rels);
     (s.houses || []).forEach(h => {
       if (!h) return;
       h.rels = migrateRels(h.rels);
+      if (!h.starredLog) h.starredLog = {};
       if (!h.petAff) h.petAff = {};
       if (!h.petLedger) h.petLedger = [];
       if (!Array.isArray(h.residents)) h.residents = [];
-      h.residents.forEach(c => { if (c && c.pet && c.pet !== 'none' && !c.petName) c.petName = PETS[c.pet] ? PETS[c.pet].name : '小家伙'; });
+      h.residents.forEach(c => normalizeCharPets(c));
       if (h.house && h.house.isMulti && (h.activeFloor === undefined || h.activeFloor === null)) h.activeFloor = h.house.coverFloor || 0;
+      migrateFurnitureLayout(h);
       ensurePetAff(h);
     });
     return s;
@@ -3453,13 +4082,14 @@ function startNewHouse() {
 let charDraft = null;
 function blankChar() {
   const i = curDraft().roster.length;
-  return { id: '', name: '', age: 26, gender: '', occupation: '', traits: [], hobbies: [], habits: [], color: CHAR_COLORS[i % CHAR_COLORS.length], hair: i % HAIR_COUNT, pet: 'none' };
+  return { id: '', name: '', age: 26, gender: '', occupation: '', occName: '', occDesc: '', traits: [], hobbies: [], habits: [], color: CHAR_COLORS[i % CHAR_COLORS.length], hair: i % HAIR_COUNT, outfit: i % OUTFIT_COUNT, pets: [] };
 }
 function occOptionsHTML(selected) {
   let html = `<option value="" ${selected ? '' : 'selected'} disabled>选一个最接近的职业</option>`;
   OCC_GROUPS.forEach(g => {
     html += `<optgroup label="${esc(g.label)}">` + g.keys.map(k => `<option value="${k}" ${selected === k ? 'selected' : ''}>${esc(OCCUPATIONS[k].name)}</option>`).join('') + '</optgroup>';
   });
+  html += `<option value="__custom__" ${selected === '__custom__' ? 'selected' : ''}>✎ 自定义职业…</option>`;
   return html;
 }
 function chipsHTML(arr, key, f) {
@@ -3476,8 +4106,42 @@ function hairChipsHTML(f) {
     return `<button type="button" class="chip ${on ? 'on' : ''}" data-hair="${i}" aria-pressed="${on}">${esc(h.name)}</button>`;
   }).join('');
 }
+function customChipHTML(key, f) {
+  /* 已选但不在预设里的值，也渲染成可取消的 chip */
+  const presets = key === 'traits' ? TRAITS : key === 'hobbies' ? HOBBIES : HABITS;
+  return (f[key] || []).filter(v => !presets.includes(v)).map(v => `<button type="button" class="chip on custom" data-chip="${key}" data-value="${esc(v)}" aria-pressed="true">${esc(v)} ✕</button>`).join('');
+}
+function outfitChipsHTML(f) {
+  return OUTFITS.map((o, i) => {
+    const on = Number(f.outfit || 0) === i;
+    return `<button type="button" class="chip ${on ? 'on' : ''}" data-outfit="${i}" aria-pressed="${on}">${o.emoji} ${esc(o.name)}</button>`;
+  }).join('');
+}
+function petChipsHTML(f) {
+  const counts = {};
+  (f.pets || []).forEach(p => { if (p && PETS[p.type]) counts[p.type] = (counts[p.type] || 0) + 1; });
+  return Object.keys(PETS).filter(k => k !== 'none').map(k => {
+    const n = counts[k] || 0;
+    return `<div class="pet-step">
+      <button type="button" class="chip ${n ? 'on' : ''}" data-pet="${esc(k)}" title="再加一只${esc(PETS[k].name)}（不限数量）" aria-pressed="${n ? 'true' : 'false'}">${PETS[k].emoji ? PETS[k].emoji + ' ' : ''}${esc(PETS[k].name)}${n ? ' ×' + n : ' ＋'}</button>
+      ${n ? `<button type="button" class="pet-step-minus" data-pet-minus="${esc(k)}" title="少一只" aria-label="少一只${esc(PETS[k].name)}">−</button>` : ''}
+    </div>`;
+  }).join('');
+}
 function charFormHTML(f) {
+  const customOn = f.occupation === '__custom__';
   return `<div class="form-error" id="cf-error" hidden></div>
+    <div class="form-section appearance-section">
+      <div class="form-label-row"><span class="form-label">角色外形 <small>左边实时预览，右边随意搭配</small></span></div>
+      <div class="appearance-edit-grid">
+        <div class="appearance-live" id="cf-preview-live">${avatarSVG(f)}</div>
+        <div class="appearance-controls">
+          <div class="ac-group"><span class="ac-label">角色卡颜色</span><div class="swatches">${CHAR_COLORS.map(c => `<button type="button" class="swatch ${f.color === c ? 'on' : ''}" data-color="${c}" style="--c:${c}" aria-label="角色卡颜色 ${c}" aria-pressed="${f.color === c}"></button>`).join('')}</div></div>
+          <div class="ac-group"><span class="ac-label">发型</span><div class="chips" id="cf-hair-chips">${hairChipsHTML(f)}</div></div>
+          <div class="ac-group"><span class="ac-label">衣服</span><div class="chips" id="cf-outfit-chips">${outfitChipsHTML(f)}</div></div>
+        </div>
+      </div>
+    </div>
     <div class="form-section">
       <div class="form-grid">
         <div><label class="field-label" for="cf-name">名字</label><input class="input" id="cf-name" maxlength="8" placeholder="怎么称呼你？" value="${esc(f.name)}" autocomplete="off"></div>
@@ -3488,44 +4152,42 @@ function charFormHTML(f) {
         <select class="select" id="cf-occ">${occOptionsHTML(f.occupation)}</select>
         <p class="field-hint">决定 TA 工作日白天在哪儿、做些什么。</p>
       </div>
+      <div class="custom-occ-fields" id="cf-occ-custom" ${customOn ? '' : 'hidden'}>
+        <div class="field-block"><label class="field-label" for="cf-occ-name">职业名称</label><input class="input" id="cf-occ-name" maxlength="12" placeholder="例如：民宿主人" value="${esc(f.occName || '')}"></div>
+        <div class="field-block"><label class="field-label" for="cf-occ-desc">职业描述</label><textarea class="input" id="cf-occ-desc" rows="3" placeholder="例如：在老家开的民宿，白天打理客栈、接待客人，淡季偶尔在家休息">${esc(f.occDesc || '')}</textarea><p class="field-hint">系统会照着描述安排 TA 每天做什么、去哪里。</p></div>
+      </div>
     </div>
     <div class="form-section">
       <div class="form-label-row"><span class="form-label">性别</span></div>
       <div class="chips" id="cf-gender">${GENDERS.map(g => `<button type="button" class="chip ${f.gender === g ? 'on' : ''}" data-gender="${esc(g)}" aria-pressed="${f.gender === g}">${esc(g)}</button>`).join('')}</div>
     </div>
     <div class="form-section">
-      <div class="form-label-row"><span class="form-label">外形 <small>颜色和发型</small></span></div>
-      <div class="appearance-row">
-        <div class="swatches">${CHAR_COLORS.map(c => `<button type="button" class="swatch ${f.color === c ? 'on' : ''}" data-color="${c}" style="--c:${c}" aria-label="衣服颜色 ${c}" aria-pressed="${f.color === c}"></button>`).join('')}</div>
-        <div class="chips" id="cf-hair-chips">${hairChipsHTML(f)}</div>
-      </div>
+      <div class="form-label-row"><span class="form-label">养宠物 <small>点一下加一只，"−"减一只，同种想养几只都行</small></span></div>
+      <div class="chips" id="cf-pets">${petChipsHTML(f)}</div>
     </div>
     <div class="form-section">
-      <div class="form-label-row"><span class="form-label">养一只宠物 <small>可选，会陪着 TA 住进屋里</small></span></div>
-      <div class="chips" id="cf-pets">${Object.keys(PETS).map(k => `<button type="button" class="chip ${f.pet === k ? 'on' : ''}" data-pet="${esc(k)}" aria-pressed="${f.pet === k}">${PETS[k].emoji ? PETS[k].emoji + ' ' : ''}${esc(PETS[k].name)}</button>`).join('')}</div>
+      <div class="form-label-row"><span class="form-label">性格 <small>可自定义，最多 ${LIMITS.traits} 个</small></span><span class="counter" id="cf-count-traits"></span></div>
+      <div class="chips" id="cf-chips-traits">${chipsHTML(TRAITS, 'traits', f)}${customChipHTML('traits', f)}<button type="button" class="chip add-custom" data-add-custom="traits">＋ 自定义</button></div>
     </div>
     <div class="form-section">
-      <div class="form-label-row"><span class="form-label">性格 <small>最多选 ${LIMITS.traits} 个</small></span><span class="counter" id="cf-count-traits"></span></div>
-      <div class="chips" id="cf-chips-traits">${chipsHTML(TRAITS, 'traits', f)}</div>
+      <div class="form-label-row"><span class="form-label">爱好 <small>可自定义，最多 ${LIMITS.hobbies} 个</small></span><span class="counter" id="cf-count-hobbies"></span></div>
+      <div class="chips" id="cf-chips-hobbies">${chipsHTML(HOBBIES, 'hobbies', f)}${customChipHTML('hobbies', f)}<button type="button" class="chip add-custom" data-add-custom="hobbies">＋ 自定义</button></div>
     </div>
     <div class="form-section">
-      <div class="form-label-row"><span class="form-label">爱好 <small>最多选 ${LIMITS.hobbies} 个，闲下来时会做这些事</small></span><span class="counter" id="cf-count-hobbies"></span></div>
-      <div class="chips" id="cf-chips-hobbies">${chipsHTML(HOBBIES, 'hobbies', f)}</div>
-    </div>
-    <div class="form-section">
-      <div class="form-label-row"><span class="form-label">生活习惯 <small>最多选 ${LIMITS.habits} 个，决定作息和小癖好</small></span><span class="counter" id="cf-count-habits"></span></div>
-      <div class="chips" id="cf-chips-habits">${chipsHTML(HABITS, 'habits', f)}</div>
+      <div class="form-label-row"><span class="form-label">生活习惯 <small>可自定义，最多 ${LIMITS.habits} 个</small></span><span class="counter" id="cf-count-habits"></span></div>
+      <div class="chips" id="cf-chips-habits">${chipsHTML(HABITS, 'habits', f)}${customChipHTML('habits', f)}<button type="button" class="chip add-custom" data-add-custom="habits">＋ 自定义</button></div>
     </div>`;
 }
 function previewCardHTML(f) {
-  const occ = OCCUPATIONS[f.occupation];
-  const occLine = occ ? ` · ${esc(occ.name)}` : '';
+  const occ = occOf(f);
+  const occName = f.occupation === '__custom__' ? (f.occName || '自定义职业') : (occ ? occ.name : '');
+  const occLine = occName ? ` · ${esc(occName)}` : '';
   const ageLine = f.age ? `${f.age} 岁` : '';
   const mini = (arr) => arr.length ? arr.map(v => `<span class="chip-static">${esc(v)}</span>`).join('') : '';
   return `<div class="pv-top" style="--tint:${hexToRgba(f.color, 0.22)}">
       <div class="pv-avatar">${avatarSVG(f)}</div>
       <div class="pv-id">
-        <div class="pv-name">${esc(f.name || '')}${f.pet && f.pet !== 'none' ? `<span class="pv-pet">${PETS[f.pet].emoji}</span>` : ''}</div>
+        <div class="pv-name">${esc(f.name || '')}${(f.pets || []).filter(p => p && PETS[p.type]).map(p => `<span class="pv-pet">${PETS[p.type].emoji}</span>`).join('')}</div>
         <div class="pv-meta">${ageLine}${occLine}</div>
       </div>
     </div>
@@ -3537,7 +4199,7 @@ function previewCardHTML(f) {
     <p class="pv-note">${previewNote(f)}</p>`;
 }
 function previewNote(f) {
-  const B = f.habits, occ = OCCUPATIONS[f.occupation];
+  const B = f.habits, occ = occOf(f);
   const lines = [];
   if (B.includes('早起')) lines.push('早起');
   else if (B.includes('夜猫子')) lines.push('夜猫子');
@@ -3553,9 +4215,9 @@ function previewNote(f) {
 }
 function refreshCharForm(root, f) {
   $$('.chip[data-chip]', root).forEach(b => {
-    const key = b.dataset.chip, on = f[key].includes(b.dataset.value);
+    const key = b.dataset.chip, on = (f[key] || []).includes(b.dataset.value);
     b.classList.toggle('on', on);
-    b.classList.toggle('dim', !on && f[key].length >= LIMITS[key]);
+    b.classList.toggle('dim', !on && (f[key] || []).length >= LIMITS[key]);
     b.setAttribute('aria-pressed', on ? 'true' : 'false');
   });
   $$('.chip[data-gender]', root).forEach(b => {
@@ -3568,36 +4230,46 @@ function refreshCharForm(root, f) {
     b.classList.toggle('on', on);
     b.setAttribute('aria-pressed', on ? 'true' : 'false');
   });
+  $$('.chip[data-outfit]', root).forEach(b => {
+    const on = Number(f.outfit || 0) === Number(b.dataset.outfit);
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
   $$('.swatch[data-color]', root).forEach(b => {
     const on = f.color === b.dataset.color;
     b.classList.toggle('on', on);
     b.setAttribute('aria-pressed', on ? 'true' : 'false');
   });
-  $$('.chip[data-pet]', root).forEach(b => {
-    const on = f.pet === b.dataset.pet;
-    b.classList.toggle('on', on);
-    b.setAttribute('aria-pressed', on ? 'true' : 'false');
-  });
+  /* 宠物 chip 是「点一下加一只」的步进器，整块重绘以显示 ×n 与减号 */
+  const petWrap = $('#cf-pets', root);
+  if (petWrap) petWrap.innerHTML = petChipsHTML(f);
   ['traits', 'hobbies', 'habits'].forEach(k => {
     const c = $('#cf-count-' + k, root);
-    if (c) { c.textContent = `${f[k].length} / ${LIMITS[k]}`; c.classList.toggle('full', f[k].length >= LIMITS[k]); }
+    if (c) { c.textContent = `${(f[k] || []).length} / ${LIMITS[k]}`; c.classList.toggle('full', (f[k] || []).length >= LIMITS[k]); }
   });
 }
 function refreshCharPreview(root, f) {
+  /* 左侧实时大头像 */
+  const live = $('#cf-preview-live', root); if (live) live.innerHTML = avatarSVG(f);
   const el = $('#cf-preview', root) || document.getElementById('create-preview');
   if (el) el.innerHTML = previewCardHTML(f);
-  const n = $('#cf-name', root); if (n) n.value = f.name;
-  const a = $('#cf-age', root); if (a) a.value = f.age;
+  const n = $('#cf-name', root); if (n && n.value !== f.name) n.value = f.name;
+  const a = $('#cf-age', root); if (a && String(a.value) !== String(f.age)) a.value = f.age;
   const o = $('#cf-occ', root); if (o) o.value = f.occupation;
+  const on = $('#cf-occ-name', root); if (on && on.value !== (f.occName || '')) on.value = f.occName || '';
+  const od = $('#cf-occ-desc', root); if (od && od.value !== (f.occDesc || '')) od.value = f.occDesc || '';
+  const box = $('#cf-occ-custom', root); if (box) box.hidden = f.occupation !== '__custom__';
   refreshCharForm(root, f);
 }
-function bindCharForm(root, f, onSave) {
+function bindCharForm(root, f, onSave, rosterSrc) {
   const err = $('#cf-error', root);
   const showErr = (msg) => { if (!err) return; err.hidden = false; err.innerHTML = `${icon('alert', 15)}<span>${esc(msg)}</span>`; err.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
   const hideErr = () => { if (err) err.hidden = true; };
   $('#cf-name', root).addEventListener('input', e => { f.name = e.target.value; hideErr(); refreshCharPreview(root, f); });
   $('#cf-age', root).addEventListener('input', e => { f.age = e.target.value === '' ? '' : Number(e.target.value); hideErr(); refreshCharPreview(root, f); });
   $('#cf-occ', root).addEventListener('change', e => { f.occupation = e.target.value; hideErr(); refreshCharPreview(root, f); });
+  $('#cf-occ-name', root).addEventListener('input', e => { f.occName = e.target.value; f._occCache = null; hideErr(); refreshCharPreview(root, f); });
+  $('#cf-occ-desc', root).addEventListener('input', e => { f.occDesc = e.target.value; f._occCache = null; hideErr(); refreshCharPreview(root, f); });
   root.onclick = (e) => {
     const g = e.target.closest('.chip[data-gender]');
     if (g) {
@@ -3608,14 +4280,51 @@ function bindCharForm(root, f, onSave) {
     }
     const h = e.target.closest('.chip[data-hair]');
     if (h) { f.hair = Number(h.dataset.hair); hideErr(); refreshCharForm(root, f); refreshCharPreview(root, f); return; }
+    const o = e.target.closest('.chip[data-outfit]');
+    if (o) { f.outfit = Number(o.dataset.outfit); hideErr(); refreshCharForm(root, f); refreshCharPreview(root, f); return; }
     const c = e.target.closest('.swatch[data-color]');
     if (c) { f.color = c.dataset.color; hideErr(); refreshCharForm(root, f); refreshCharPreview(root, f); return; }
     const pet = e.target.closest('.chip[data-pet]');
-    if (pet) { f.pet = f.pet === pet.dataset.pet ? 'none' : pet.dataset.pet; hideErr(); refreshCharForm(root, f); refreshCharPreview(root, f); return; }
+    if (pet) {
+      const t = pet.dataset.pet;
+      f.pets = f.pets || [];
+      f.pets.push({ id: newPetId(t), type: t, name: PETS[t].name });
+      hideErr(); refreshCharForm(root, f); refreshCharPreview(root, f); return;
+    }
+    const petMinus = e.target.closest('[data-pet-minus]');
+    if (petMinus) {
+      const t = petMinus.dataset.petMinus;
+      f.pets = f.pets || [];
+      const idx = f.pets.findIndex(p => p.type === t);
+      if (idx >= 0) f.pets.splice(idx, 1);
+      hideErr(); refreshCharForm(root, f); refreshCharPreview(root, f); return;
+    }
+    const addc = e.target.closest('[data-add-custom]');
+    if (addc) {
+      const key = addc.dataset.addCustom;
+      if ((f[key] || []).length >= LIMITS[key]) { toast(`最多 ${LIMITS[key]} 个，先删一个再加。`); return; }
+      const v = window.prompt('输入一个自定义的' + (key === 'traits' ? '性格' : key === 'hobbies' ? '爱好' : '习惯') + '（最多 8 个字）');
+      if (v && v.trim()) {
+        const val = v.trim().slice(0, 8);
+        if (!(f[key] || []).includes(val)) f[key].push(val);
+        const wrap = $('#cf-chips-' + key, root);
+        if (wrap) {
+          const presets = key === 'traits' ? TRAITS : key === 'hobbies' ? HOBBIES : HABITS;
+          const addBtn = wrap.querySelector('.add-custom');
+          const customNode = document.createElement('button');
+          customNode.type = 'button'; customNode.className = 'chip on custom';
+          customNode.dataset.chip = key; customNode.dataset.value = val; customNode.setAttribute('aria-pressed', 'true');
+          customNode.textContent = val + ' ✕';
+          wrap.insertBefore(customNode, addBtn);
+        }
+        hideErr(); refreshCharForm(root, f); refreshCharPreview(root, f);
+      }
+      return;
+    }
     const chip = e.target.closest('.chip[data-chip]');
     if (!chip) return;
     const key = chip.dataset.chip, val = chip.dataset.value;
-    const arr = f[key], i = arr.indexOf(val);
+    const arr = f[key] || (f[key] = []), i = arr.indexOf(val);
     if (i >= 0) arr.splice(i, 1);
     else {
       if (arr.length >= LIMITS[key]) { toast(`最多选 ${LIMITS[key]} 个`); return; }
@@ -3624,6 +4333,7 @@ function bindCharForm(root, f, onSave) {
       arr.push(val);
     }
     hideErr();
+    if (chip.classList.contains('custom') && arr.indexOf(val) < 0) chip.remove();
     refreshCharForm(root, f);
     refreshCharPreview(root, f);
   };
@@ -3631,18 +4341,26 @@ function bindCharForm(root, f, onSave) {
     const name = String(f.name || '').trim();
     if (!name) { showErr('先给 TA 起个名字吧。'); return; }
     if (!(Number.isInteger(Number(f.age)) && Number(f.age) >= 14 && Number(f.age) <= 80)) { showErr('年龄请填 14 到 80 之间的整数。'); return; }
-    if (!OCCUPATIONS[f.occupation]) { showErr('还没选职业，选一个最接近的就行。'); return; }
-    const roster = curDraft().roster;
+    if (!f.occupation) { showErr('还没选职业，选一个最接近的就行。'); return; }
+    if (f.occupation === '__custom__' && !(String(f.occName || '').trim() && String(f.occDesc || '').trim())) { showErr('自定义职业请填好名称和描述，系统会照着它安排 TA 的生活。'); return; }
+    const roster = rosterSrc || curDraft().roster;
     if (roster.some(c => c.name === name && c.id !== f.id)) { showErr(`已经有一位叫「${name}」的住客了，换个名字吧。`); return; }
-    if (!f.id && roster.length >= MAX_RESIDENTS) { showErr('最多创建 ' + MAX_RESIDENTS + ' 位住客。'); return; }
+    if (!f.id && rosterSrc && rosterSrc.length >= MAX_RESIDENTS) { showErr('最多创建 ' + MAX_RESIDENTS + ' 位住客。'); return; }
+    if (!f.id && !rosterSrc && roster.length >= MAX_RESIDENTS) { showErr('最多创建 ' + MAX_RESIDENTS + ' 位住客。'); return; }
     f.name = name; f.age = Number(f.age);
-    const saved = { id: f.id || ('c_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)), name: f.name, age: f.age, gender: f.gender || '', occupation: f.occupation, traits: f.traits.slice(), hobbies: f.hobbies.slice(), habits: f.habits.slice(), color: f.color, hair: f.hair, pet: f.pet || 'none' };
+    const saved = {
+      id: f.id || ('c_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)),
+      name: f.name, age: f.age, gender: f.gender || '', occupation: f.occupation,
+      occName: f.occupation === '__custom__' ? String(f.occName || '').trim() : '',
+      occDesc: f.occupation === '__custom__' ? String(f.occDesc || '').trim() : '',
+      traits: (f.traits || []).slice(), hobbies: (f.hobbies || []).slice(), habits: (f.habits || []).slice(),
+      color: f.color, hair: f.hair, outfit: Number(f.outfit || 0),
+      pets: (f.pets || []).slice()
+    };
     if (f.id) {
       const idx = roster.findIndex(c => c.id === f.id);
       if (idx >= 0) roster[idx] = saved;
-    } else {
-      roster.push(saved);
-    }
+    } else roster.push(saved);
     onSave(saved);
   });
   refreshCharForm(root, f);
@@ -3670,8 +4388,9 @@ function openCharModal(opts) {
   opts = opts || {};
   const rosterSrc = opts.roster || curDraft().roster;
   const editing = opts.editId ? rosterSrc.find(c => c.id === opts.editId) : null;
+  if (editing) normalizeCharPets(editing);
   charDraft = editing
-    ? { id: editing.id, name: editing.name, age: editing.age, gender: editing.gender || '', occupation: editing.occupation, traits: editing.traits.slice(), hobbies: editing.hobbies.slice(), habits: editing.habits.slice(), color: editing.color, hair: editing.hair, pet: editing.pet || 'none' }
+    ? { id: editing.id, name: editing.name, age: editing.age, gender: editing.gender || '', occupation: editing.occupation, occName: editing.occName || '', occDesc: editing.occDesc || '', traits: (editing.traits || []).slice(), hobbies: (editing.hobbies || []).slice(), habits: (editing.habits || []).slice(), color: editing.color, hair: editing.hair, outfit: Number(editing.outfit || 0), pets: (editing.pets || []).slice() }
     : blankChar();
   const f = charDraft;
   const eyebrow = opts.eyebrow || (editing ? 'EDIT RESIDENT' : 'NEW RESIDENT');
@@ -3693,7 +4412,7 @@ function openCharModal(opts) {
     charDraft = null;
     closeModal();
     if (opts.onSave) opts.onSave(saved);
-  });
+  }, opts.roster);
 }
 
 /* ---------- house screen ---------- */
@@ -3775,12 +4494,15 @@ function relGraphHTML(chars) {
   }
   return `<div class="rel-graph"><div class="rg-nodes">${nodes}</div><div class="rg-edges">${edges.join('')}</div></div>`;
 }
-function openRelPicker(fromId, toId) {
-  const d = curDraft();
-  const from = d.roster.find(c => c.id === fromId), to = d.roster.find(c => c.id === toId);
+function openRelPicker(fromId, toId, ctx) {
+  ctx = ctx || null;
+  const d = ctx ? null : curDraft();
+  const roster = ctx ? ctx.roster : d.roster;
+  const rels = ctx ? ctx.rels : d.rels;
+  const from = roster.find(c => c.id === fromId), to = roster.find(c => c.id === toId);
   if (!from || !to) return;
   const dk = dirKeyOf(fromId, toId);
-  const cur = d.rels[dk] || relDefault();
+  const cur = rels[dk] || relDefault();
   /* working selection (multi) */
   let picked = relKeysOf(cur).slice();
   if (picked.length > 1) picked = picked.filter(x => x !== 'normal');
@@ -3854,10 +4576,11 @@ function openRelPicker(fromId, toId) {
     let finalKeys = picked.slice();
     const san = sanitizeRelKeys(from, to, finalKeys);
     finalKeys = san.keys;
-    d.rels[dk] = relFromKeys(finalKeys);
+    rels[dk] = relFromKeys(finalKeys);
     save();
     closeModal();
-    renderHouseScreen();
+    if (ctx && ctx.onSave) ctx.onSave();
+    else renderHouseScreen();
     if (san.changed) toast('已排除涉及未成年人的亲密关系，其余已保存。');
     else toast('关系已保存。');
   });
@@ -3870,12 +4593,26 @@ function renderHouseInfo(h) {
   const sel = curDraft().selectedResidentIds;
   ensureDraftRels(curDraft());
   const P = PALETTE_MAP[h.styleId];
-  const rows = roster.map(c => {
+  const d = curDraft();
+  if (!d.roomAssign) d.roomAssign = {};
+  const bedOptsHTML = (curRoom) => (h.bedrooms || []).map(bk => {
+    const fl = bk.indexOf('b_') === 0 ? (h.floors && h.floors[0]) : bk.indexOf('f_') === 0 ? ((h.floors || [])[1] || (h.floors && h.floors[0])) : bk.indexOf('s_') === 0 ? ((h.floors || [])[2] || (h.floors && h.floors[0])) : h;
+    const r = fl && fl.rooms && fl.rooms[bk];
+    const lvl = bk.indexOf('b_') === 0 ? '负一层·' : bk.indexOf('f_') === 0 ? '一层·' : bk.indexOf('s_') === 0 ? '二层·' : '';
+    return `<option value="${esc(bk)}" ${bk === curRoom ? 'selected' : ''}>${esc(lvl + (r ? r.name : ROOM_NAMES[bk] || bk))}</option>`;
+  }).join('');
+  const rows = roster.map((c, ci) => {
     const on = sel.includes(c.id);
-    const occ = OCCUPATIONS[c.occupation];
+    const occ = occOf(c);
+    const curRoom = d.roomAssign[c.id] || (h.bedrooms || [])[Math.min(ci, (h.bedrooms || []).length - 1)] || 'bed1';
+    const bedOpts = bedOptsHTML(curRoom);
     return `<div class="roster-row ${on ? 'on' : 'off'} ${pickable ? 'pickable' : ''}" ${pickable ? `data-pick="${esc(c.id)}" role="button" tabindex="0"` : ''}>
       <div class="roster-avatar" style="--tint:${hexToRgba(c.color, 0.2)}">${avatarSVG(c)}</div>
-      <div class="roster-info"><div class="roster-name">${esc(c.name)}</div><div class="roster-sub">${c.age} 岁 · ${esc(occ ? occ.name : '')}</div></div>
+      <div class="roster-info">
+        <div class="roster-name">${esc(c.name)}</div>
+        <div class="roster-sub">${c.age} 岁 · ${esc(c.occupation === '__custom__' ? (c.occName || '自定义职业') : (occ ? occ.name : ''))}</div>
+        ${on && bedOpts ? `<label class="roster-room" title="指定 TA 的房间">睡 <select class="room-select" data-room-for="${esc(c.id)}" ${pickable ? 'onclick="event.stopPropagation()" onkeydown="event.stopPropagation()"' : ''}>${bedOpts}</select></label>` : ''}
+      </div>
       ${pickable ? `<span class="roster-check">${on ? icon('check', 13) : ''}</span>` : `<span class="roster-bed">${icon('bed', 14)}</span>`}
       <button class="roster-edit" data-action="edit-roster" data-id="${esc(c.id)}" title="修改资料" aria-label="修改 ${esc(c.name)} 的资料">${icon('edit', 13)}</button>
       <button class="roster-remove" data-action="remove-roster" data-id="${esc(c.id)}" title="移除" aria-label="移除 ${esc(c.name)}">${icon('close', 13)}</button>
@@ -3941,7 +4678,7 @@ function moveIn() {
   const house = deepCopy(h);
   applyRoomNames(house);
   const now = nowInfo();
-  const obs = { id: 'house_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: `${house.sizeName} · ${residents.map(r => r.name).join('、')}`, createdAt: Date.now(), house, residents: deepCopy(residents), capacity: house.capacity, startDate: now.iso, startAt: Date.now(), days: [], ledger: [], petLedger: [], petAff: {}, viewDay: 0, viewTime: null, activeFloor: house.isMulti ? (house.coverFloor || 0) : 0, rels: deepCopy(d.rels || {}) };
+  const obs = { id: 'house_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: `${house.sizeName} · ${residents.map(r => r.name).join('、')}`, createdAt: Date.now(), house, residents: deepCopy(residents), capacity: house.capacity, startDate: now.iso, startAt: Date.now(), days: [], ledger: [], petLedger: [], petAff: {}, viewDay: 0, viewTime: null, activeFloor: house.isMulti ? (house.coverFloor || 0) : 0, rels: deepCopy(d.rels || {}), roomAssign: deepCopy(d.roomAssign || {}) };
   ensurePetAff(obs);
   ensureDay(obs, 0);
   state.houses.push(obs);
@@ -4027,7 +4764,7 @@ function renderObserve() {
   lastPeopleSig = '';
   const P = PALETTE_MAP[obs.house.styleId] || PALETTES[0];
   $('#stage-house-name').textContent = obs.house.familyName;
-  lastLogSig = ''; lastTimelineSig = ''; lastPillsSig = ''; lastLogDay = -1; lastLogCount = 0; logFollow = true;
+  lastLogSig = ''; lastLogFullSig = ''; lastTimelineSig = ''; lastPillsSig = ''; lastLogDay = -1; lastLogCount = 0; logFollow = true;
   renderObserveLive(true);
 }
 
@@ -4092,6 +4829,7 @@ function renderObserveLive(force) {
   renderResidents(obs, day, effT);
   renderPets(obs);
   renderPetAff(obs, day, effT);
+  renderRelationAff(obs, day, effT);
   renderRelation(obs, day, effT, isLive, idx);
   renderLog(obs, day, effT, isLive, today, force);
 }
@@ -4164,8 +4902,8 @@ function updatePeople(day, t, force) {
     if (!occs.length) {
       const where = obs.residents.map(c => {
         const b = activeBlock(day.schedules[c.id], t);
-        const occ = OCCUPATIONS[c.occupation];
-        const at = (b && b.room === 'outside') ? (b.act === 'commute' ? '路上' : (occ ? occ.place : '外面')) : '屋里';
+    const occ = occOf(c);
+    const at = (b && b.room === 'outside') ? (b.act === 'commute' ? '路上' : (occ ? occ.place : '外面')) : '屋里';
         return `${c.name}在${at}`;
       }).join('，');
       hint.innerHTML = `${icon('home', 14)}<span>屋里现在没人 · ${esc(where)}</span>`;
@@ -4217,7 +4955,24 @@ function updatePeople(day, t, force) {
 
 /* ---------- pets: little companions wandering the rooms ---------- */
 let petAnim = {}, petRAF = null;
-function petDur(d) { return clamp(d / 0.06, 500, 3000); }
+function petDur(d) { return clamp(d / 0.045, 700, 4200); } /* 放慢：不再窜来窜去 */
+/* 每只宠物一天里的活动路线：按时间段分配房间，用固定随机保证同一天稳定 */
+function petScheduleFor(pet, dayIndex, house) {
+  const pref = (PETS[pet.type] && PETS[pet.type].spots) || [];
+  const usable = pref.filter(s => house.rooms[s]);
+  const rooms = usable.length ? usable : Object.keys(house.rooms).slice(0, 3);
+  const rng = makeRng(hashStr(pet.id + '#pet#' + dayIndex));
+  const segs = [[0, 360], [360, 540], [540, 720], [720, 900], [900, 1080], [1080, 1260], [1260, 1440]];
+  return segs.map((sg, i) => {
+    let room;
+    if (i === 0 || i === 6) { /* 夜里优先卧室 */
+      const beds = rooms.filter(r => r.indexOf('bed') === 0 || (house.rooms[r] && house.rooms[r].kind === 'bed'));
+      const pool = beds.length ? beds : rooms;
+      room = pool[Math.floor(rng.next() * Math.max(1, pool.length))];
+    } else room = rooms[Math.floor(rng.next() * Math.max(1, rooms.length))];
+    return { start: sg[0], end: sg[1], room: room || rooms[0] || 'living' };
+  });
+}
 function petFrame(ts) {
   if (state.phase !== 'observe' || !$('#house-stage .pets-layer')) { petRAF = null; petAnim = {}; return; }
   for (const id in petAnim) {
@@ -4235,20 +4990,19 @@ function petFrame(ts) {
         const np = st.path[st.seg];
         st.segDur = np ? petDur(Math.hypot(np.x - st.x, np.y - st.y)) : 0;
         st.segStart = ts;
-        if (st.seg >= st.path.length) { st.path = null; st.idleUntil = ts + 1800 + Math.random() * 3000; st.el.setAttribute('class', 'pet-mover'); }
+        if (st.seg >= st.path.length) { st.path = null; st.idleUntil = ts + 9000 + Math.random() * 8000; st.el.setAttribute('class', 'pet-mover'); }
       }
-    } else if (ts > (st.idleUntil || 0) && st.rooms && st.rooms.length) {
-      const room = st.rooms[Math.floor(Math.random() * st.rooms.length)];
-      const r = petAnim[id].house.rooms[room];
-      if (r) {
-        const wx = r.x + 24 + Math.random() * Math.max(4, r.w - 48);
-        const wy = r.y + 24 + Math.random() * Math.max(4, r.h - 48);
-        if (Math.hypot(wx - st.x, wy - st.y) > 18) {
-          st.path = [{ x: wx, y: wy }]; st.seg = 0; st.segStart = ts;
-          st.segDur = petDur(Math.hypot(wx - st.x, wy - st.y));
-          st.idleUntil = ts + 90000;
-        } else st.idleUntil = ts + 2500;
-      } else st.idleUntil = ts + 3000;
+    } else if (ts > (st.idleUntil || 0) && st.roomRect) {
+      /* 只在当前房间内轻微挪个位置，绝不跨房间乱窜 */
+      const r = st.roomRect;
+      const wx = st.x + (Math.random() - 0.5) * Math.min(46, r.w * 0.3);
+      const wy = st.y + (Math.random() - 0.5) * Math.min(34, r.h * 0.3);
+      const nx = clamp(wx, r.x + 16, r.x + r.w - 16), ny = clamp(wy, r.y + 16, r.y + r.h - 16);
+      if (Math.hypot(nx - st.x, ny - st.y) > 8) {
+        st.path = [{ x: nx, y: ny }]; st.seg = 0; st.segStart = ts;
+        st.segDur = petDur(Math.hypot(nx - st.x, ny - st.y));
+      }
+      st.idleUntil = ts + 11000 + Math.random() * 9000;
     }
   }
   petRAF = requestAnimationFrame(petFrame);
@@ -4258,33 +5012,51 @@ function petSpot(house, room, idx) {
   if (!r) return { x: 40, y: 40 };
   return { x: r.x + r.w / 2 + (idx % 2 ? 16 : -16), y: r.y + r.h / 2 + (idx % 3 ? 10 : -10) };
 }
+/* 同一房间里养很多只时，按网格把小家伙均匀散开，不叠成一坨 */
+function petSlot(r, i, n, id) {
+  const pad = 26, aw = Math.max(20, r.w - 2 * pad), ah = Math.max(20, r.h - 2 * pad);
+  const cols = Math.max(1, Math.min(8, Math.round(Math.sqrt(n * aw / Math.max(1, ah)))));
+  const rows = Math.max(1, Math.ceil(n / cols));
+  const cw = aw / cols, ch = ah / rows, c = i % cols, rr = Math.floor(i / cols);
+  const jx = ((hashStr(id + 'x') % 9) - 4) * Math.min(4, cw * 0.12);
+  const jy = ((hashStr(id + 'y') % 9) - 4) * Math.min(4, ch * 0.12);
+  return { x: r.x + pad + cw * (c + 0.5) + jx, y: r.y + pad + ch * (rr + 0.5) + jy };
+}
 function updatePets(day, t) {
   const layer = $('#house-stage .pets-layer');
   if (!layer) return;
   const obs = currentObs(), house = activeFloor(obs);
-  const pets = [];
-  let pi = 0;
-  obs.residents.forEach(c => {
-    const p = c.pet;
-    if (!p || p === 'none' || !PETS[p]) return;
-    const rooms = (PETS[p].spots || []).filter(s => house.rooms[s]);
-    const usable = rooms.length ? rooms : Object.keys(house.rooms).slice(0, 1);
-    const home = petSpot(house, usable[pi % usable.length], pi);
-    pets.push({ id: c.id, p, rooms: usable, home, house });
-    pi++;
+  const pets = allPets(obs);
+  const now = performance.now();
+  const segs = pets.map(pet => {
+    const sched = petScheduleFor(pet, day.index, house);
+    return sched.find(s => t >= s.start && t < s.end) || sched[sched.length - 1];
   });
-  pets.forEach(pet => {
+  const roomTotals = {}, roomSeen = {};
+  segs.forEach(s => { roomTotals[s.room] = (roomTotals[s.room] || 0) + 1; });
+  pets.forEach((pet, pi) => {
+    const seg = segs[pi];
+    const r = house.rooms[seg.room];
+    const gi = roomSeen[seg.room] || 0; roomSeen[seg.room] = gi + 1;
+    const target = r ? petSlot(r, gi, roomTotals[seg.room], pet.id) : petSpot(house, seg.room, pi);
+    const sig = seg.room + '|' + target.x.toFixed(0) + '|' + target.y.toFixed(0);
     let st = petAnim[pet.id];
-    const emoji = PETS[pet.p].emoji || '🐾';
+    const emoji = PETS[pet.type].emoji || '🐾';
     if (!st || !st.el || !st.el.isConnected) {
       const el = document.createElementNS('http://www.w3.org/2000/svg', 'g');
       el.setAttribute('class', 'pet-mover');
-      el.setAttribute('transform', `translate(${pet.home.x.toFixed(1)} ${pet.home.y.toFixed(1)})`);
-      el.innerHTML = `<ellipse cx="0" cy="8" rx="9" ry="3" fill="#2f2115" opacity=".14"/><circle r="11" fill="#fffdf8" stroke="#e7dac8" stroke-width="1.3"/><text x="0" y="4.5" text-anchor="middle" font-size="13">${emoji}</text>`;
+      el.setAttribute('transform', `translate(${target.x.toFixed(1)} ${target.y.toFixed(1)})`);
+      el.innerHTML = `<g transform="scale(0.82)"><ellipse cx="0" cy="8" rx="9" ry="3" fill="#2f2115" opacity=".14"/><circle r="11" fill="#fffdf8" stroke="#e7dac8" stroke-width="1.3"/><text x="0" y="4.5" text-anchor="middle" font-size="13">${emoji}</text></g>`;
       layer.appendChild(el);
-      st = petAnim[pet.id] = { el, x: pet.home.x, y: pet.home.y, path: null, seg: 0, segDur: 0, segStart: 0, idleUntil: performance.now() + 1200 + Math.random() * 2000, rooms: pet.rooms, house: pet.house };
+      st = petAnim[pet.id] = { el, x: target.x, y: target.y, path: null, seg: 0, segDur: 0, segStart: 0, idleUntil: now + 6000 + Math.random() * 5000, sig, room: seg.room, roomRect: r };
+    } else if (st.sig !== sig || st.room !== seg.room) {
+      /* 日程切换才换位置：沿门寻路，走真实路线 */
+      const path = findWalkPath(house, st.room || seg.room, st.x, st.y, seg.room, target.x, target.y);
+      st.sig = sig; st.room = seg.room; st.roomRect = r;
+      st.path = path.slice(1); st.seg = 0; st.segStart = now;
+      st.segDur = st.path.length ? petDur(Math.hypot(st.path[0].x - st.x, st.path[0].y - st.y)) : 0;
     }
-    st.rooms = pet.rooms; st.house = pet.house;
+    st.roomRect = r;
   });
   for (const id in petAnim) {
     if (!pets.some(p => p.id === id)) { if (petAnim[id].el) petAnim[id].el.remove(); delete petAnim[id]; }
@@ -4301,15 +5073,19 @@ function renderResidents(obs, day, t) {
     const span = Math.max(1, block.end - block.start);
     const pct = clamp((t - block.start) / span * 100, 0, 100);
     const range = `${fmtTime(block.start)}–${fmtTime(block.end)}`;
-    const occ = OCCUPATIONS[char.occupation];
+    const occ = occOf(char);
     const sub = away ? `${block.act === 'commute' ? '路上' : (occ ? occ.place : '外面')} · ${range}` : `${ROOM_NAMES[block.room] || '屋里'} · ${range}`;
     return `<div class="resident-live ${away ? 'away' : ''}">
       <div class="resident-avatar" style="--tint:${hexToRgba(char.color, 0.2)}">${avatarSVG(char)}</div>
       <div class="resident-info">
-        <div class="resident-name-row"><span class="resident-name">${esc(char.name)}</span>${char.pet && char.pet !== 'none' && PETS[char.pet] ? `<span class="resident-pet" title="${esc(char.petName || petDefaultName(char))}">${PETS[char.pet].emoji}</span>` : ''}<span class="status-pill ${away ? 'away' : 'home'}">${away ? '外出中' : '在家'}</span></div>
+        <div class="resident-name-row"><span class="resident-name">${esc(char.name)}</span>${(char.pets || []).filter(p => p && PETS[p.type]).map(p => `<span class="resident-pet" title="${esc(p.name)}">${PETS[p.type].emoji}</span>`).join('')}<span class="status-pill ${away ? 'away' : 'home'}">${away ? '外出中' : '在家'}</span></div>
         <div class="resident-now">${icon(block.icon, 15)}<span>${esc(block.label)}</span></div>
         <div class="resident-sub">${esc(sub)}</div>
         <div class="bar"><div class="bar-fill" style="width:${pct.toFixed(1)}%"></div></div>
+        <div class="resident-tools">
+          <button type="button" data-action="edit-resident" data-id="${esc(char.id)}">改资料 / 宠物</button>
+          <button type="button" data-action="remove-resident" data-id="${esc(char.id)}">搬出去</button>
+        </div>
       </div>
     </div>`;
   }).join('');
@@ -4323,31 +5099,128 @@ function renderPets(obs) {
   const wrap = $('#pets-live');
   if (!wrap) return;
   ensurePetAff(obs);
-  const owners = petOwners(obs);
-  if (!owners.length) {
-    wrap.innerHTML = `<div class="pet-empty">还没有人带宠物进来。<br>创建住客时选一只，它就会陪着住进来。</div>`;
+  const pets = allPets(obs);
+  const addBtn = `<button type="button" class="pet-add-btn" data-action="add-pet">${icon('plus', 14)} 再添宠物 · 数量不限</button>`;
+  if (!pets.length) {
+    wrap.innerHTML = `<div class="pet-empty">还没有人带宠物进来。<br>住进来以后随时可以再添，想养几只都行。</div>${addBtn}`;
     return;
   }
-  wrap.innerHTML = owners.map(owner => {
-    const P = PETS[owner.pet];
-    const nm = owner.petName || petDefaultName(owner);
+  wrap.innerHTML = pets.map(pet => {
+    const P = PETS[pet.type];
     return `<div class="pet-row">
       <div class="pet-emoji">${P.emoji || '🐾'}</div>
       <div class="pet-info">
-        <div class="pet-nm"><span>${esc(nm)}</span><button type="button" data-rename-pet="${esc(owner.id)}" title="给宠物改名" aria-label="给 ${esc(nm)} 改名">${icon('edit', 13)}</button></div>
-        <div class="pet-owner">${esc(P.name)} · ${esc(owner.name)} 的宠物</div>
+        <div class="pet-nm"><span>${esc(pet.name)}</span><button type="button" data-rename-pet="${esc(pet.id)}" title="给它改名" aria-label="给 ${esc(pet.name)} 改名">${icon('edit', 13)}</button></div>
+        <div class="pet-owner">${esc(P.name)} · ${esc(pet.owner.name)} 的宠物</div>
       </div>
+      <button type="button" class="pet-row-del" data-remove-pet="${esc(pet.id)}" title="送走这只">送走</button>
     </div>`;
-  }).join('');
+  }).join('') + addBtn;
 }
 
-function openRenamePet(ownerId) {
+/* ---------- 入住之后也能随时改角色、加宠物 ---------- */
+let petPickerOwnerId = null;
+function syncPetChange(obs) {
+  ensurePetAff(obs);
+  rebuildDay(obs, todayIdx(obs));
+  petAnim = {};
+  const ply = $('#house-stage .pets-layer'); if (ply) ply.innerHTML = '';
+  lastLogSig = ''; lastTimelineSig = ''; lastLogDay = -1; lastLogCount = 0;
+  save(true);
+  renderObserveLive(true);
+}
+function refreshAfterResidentChange(obs, msg) {
+  ensurePetAff(obs);
+  rebuildDay(obs, todayIdx(obs));
+  lastLogSig = ''; lastPeopleSig = ''; lastTimelineSig = ''; lastLogDay = -1; lastLogCount = 0; lastPillsSig = '';
+  petAnim = {}; walkAnim = {};
+  const ply = $('#house-stage .pets-layer'); if (ply) ply.innerHTML = '';
+  const pl = $('#house-stage .people-layer'); if (pl) pl.innerHTML = '';
+  save(true);
+  renderObserve();
+  if (msg) toast(msg);
+}
+function editResidentInObs(id) {
   const obs = currentObs(); if (!obs) return;
-  const owner = obs.residents.find(c => c.id === ownerId);
-  if (!owner || !owner.pet || owner.pet === 'none') return;
-  const P = PETS[owner.pet];
-  const cur = owner.petName || petDefaultName(owner);
-  openModal(`${modalHead('RENAME PET', '给宠物改个名字', P.emoji + ' ' + P.name + ' · ' + owner.name + ' 的宠物', true)}
+  const c = obs.residents.find(x => x.id === id); if (!c) return;
+  normalizeCharPets(c);
+  openCharModal({
+    roster: obs.residents, editId: id,
+    eyebrow: 'EDIT RESIDENT', title: `改一改 ${c.name} 的资料`,
+    sub: '资料、外形和宠物数量改完立刻生效，同一种宠物想加几只都行。',
+    onSave: saved => refreshAfterResidentChange(obs, `已更新 ${saved.name} 的资料。`)
+  });
+}
+function removeResidentFromObs(id) {
+  const obs = currentObs(); if (!obs) return;
+  const c = obs.residents.find(x => x.id === id); if (!c) return;
+  if (obs.residents.length <= 1) { toast('屋里至少留一位住客。'); return; }
+  openConfirm({
+    eyebrow: '换人', title: `让 ${c.name} 搬出去？`, icon: 'info', danger: true,
+    body: `${esc(c.name)} 和 TA 的宠物会一起离开，相关关系、好感度与今天的记录会重新排。也可以直接改资料来「换人」。`,
+    confirmText: '搬出去',
+    onConfirm: () => {
+      const petIds = allPets(obs).filter(p => p.ownerId === id).map(p => p.id);
+      obs.residents = obs.residents.filter(x => x.id !== id);
+      if (obs.rels) Object.keys(obs.rels).forEach(k => { if (k.split('>').includes(id)) delete obs.rels[k]; });
+      if (obs.roomAssign && obs.roomAssign[id]) delete obs.roomAssign[id];
+      if (obs.petAff) Object.keys(obs.petAff).forEach(k => { if (petIds.some(pid => k.indexOf(pid) >= 0)) delete obs.petAff[k]; });
+      if (obs.petLedger) obs.petLedger = obs.petLedger.filter(l => { const parts = String(l.key || '').split('|'); return !parts.includes(id) && !petIds.some(pid => parts.includes(pid)); });
+      refreshAfterResidentChange(obs, `${c.name} 搬出去了。`);
+    }
+  });
+}
+function petPickerHTML(obs) {
+  const owner = obs.residents.find(c => c.id === petPickerOwnerId) || obs.residents[0];
+  if (!owner) return '';
+  const counts = {};
+  (owner.pets || []).forEach(p => { if (p && PETS[p.type]) counts[p.type] = (counts[p.type] || 0) + 1; });
+  const owners = `<div class="pet-picker-owner">${obs.residents.map(c => `<button type="button" class="${c.id === owner.id ? 'on' : ''}" data-pet-owner="${esc(c.id)}">${esc(c.name)}</button>`).join('')}</div>`;
+  const grid = `<div class="pet-picker-grid">${PET_KEYS.map(k => {
+    const n = counts[k] || 0;
+    return `<div class="pet-picker-item">
+      <span class="pe">${PETS[k].emoji}</span>
+      <span class="pn">${esc(PETS[k].name)}<small>已有 ${n} 只</small></span>
+      ${n ? `<button type="button" class="minus" data-pet-minus-one="${esc(k)}" aria-label="少一只${esc(PETS[k].name)}">−</button>` : '<span></span>'}
+      <span class="pet-picker-count">${n}</span>
+      <button type="button" class="plus" data-pet-plus-one="${esc(k)}" aria-label="加一只${esc(PETS[k].name)}">＋</button>
+    </div>`;
+  }).join('')}</div>`;
+  return `${modalHead('ADD PETS', '再添几只宠物', '选好主人，点 ＋ 加一只，想加多少只都行；点 − 送走一只。', true)}
+    <div class="modal-body">
+      <div class="field-label">这是谁的宠物</div>${owners}
+      <div class="field-label">想养什么</div>${grid}
+      <p class="field-hint">新来的小家伙会立刻住进小屋，有自己的名字、活动和双向好感度。</p>
+    </div>
+    <div class="modal-foot"><span class="foot-note">点名字可以在「宠物们」里改名</span><div class="foot-btns"><button class="btn accent" data-close="1">完成</button></div></div>`;
+}
+function openPetPicker() {
+  const obs = currentObs(); if (!obs || !obs.residents.length) return;
+  if (!obs.residents.some(c => c.id === petPickerOwnerId)) petPickerOwnerId = obs.residents[0].id;
+  openModal(petPickerHTML(obs), 'pet-picker-modal');
+}
+function petPickerRefresh() {
+  const obs = currentObs(); if (!obs) return;
+  if ($('#modal-root .pet-picker-modal')) openModal(petPickerHTML(obs), 'pet-picker-modal');
+  syncPetChange(obs);
+}
+function removePetFromObs(petId) {
+  const obs = currentObs(); if (!obs) return;
+  const pet = findPet(obs, petId); if (!pet) return;
+  const owner = obs.residents.find(c => c.id === pet.ownerId);
+  if (owner && Array.isArray(owner.pets)) owner.pets = owner.pets.filter(p => p.id !== petId);
+  if (obs.petAff) Object.keys(obs.petAff).forEach(k => { if (k.indexOf(petId) >= 0) delete obs.petAff[k]; });
+  syncPetChange(obs);
+  toast(`${pet.name} 被送走了。`);
+}
+
+function openRenamePet(petId) {
+  const obs = currentObs(); if (!obs) return;
+  const pet = findPet(obs, petId);
+  if (!pet) return;
+  const P = PETS[pet.type];
+  const cur = pet.name || petDefaultName(pet);
+  openModal(`${modalHead('RENAME PET', '给它改个名字', P.emoji + ' ' + P.name + ' · ' + pet.owner.name + ' 的宠物', true)}
     <div class="modal-body">
       <label class="field-label" for="pet-name-input">它的名字</label>
       <input class="input" id="pet-name-input" maxlength="10" value="${esc(cur)}" autocomplete="off">
@@ -4361,7 +5234,11 @@ function openRenamePet(ownerId) {
   const commit = () => {
     const v = String(input.value || '').trim();
     if (!v) { input.focus(); return; }
-    owner.petName = v;
+    pet.name = v;
+    if (Array.isArray(pet.owner.pets)) {
+      const raw = pet.owner.pets.find(p => (p.id || ('pet_' + pet.owner.id + '_' + pet.owner.pets.indexOf(p))) === petId);
+      if (raw) raw.name = v;
+    }
     closeModal();
     save(true);
     renderPets(obs);
@@ -4372,26 +5249,33 @@ function openRenamePet(ownerId) {
   input.addEventListener('keydown', e => { if (e.key === 'Enter') commit(); });
 }
 
+function petAffRow(name, sub, score, extra) {
+  const stage = stageFor(score);
+  return `<div class="pet-aff-row">
+    <div class="pet-aff-name">${esc(name)}<em>${esc(stage.label)}${extra ? ' · ' + esc(extra) : ''}</em></div>
+    <div class="pet-aff-bar"><div class="bar"><div class="bar-fill" style="width:${score}%"></div></div></div>
+    <div class="pet-aff-val">${score}</div>
+  </div>`;
+}
 function renderPetAff(obs, day, t) {
   const wrap = $('#pet-aff-live');
   if (!wrap) return;
   ensurePetAff(obs);
-  const owners = petOwners(obs);
-  if (!owners.length) { wrap.innerHTML = `<div class="pet-empty">带宠物入住后，这里会显示它和每个家人的亲近程度。</div>`; return; }
+  const pets = allPets(obs);
+  if (!pets.length) { wrap.innerHTML = `<div class="pet-empty">带宠物入住后，这里会显示宠物和每个家人的亲近程度（双向）。</div>`; return; }
   let html = '';
-  owners.forEach(owner => {
-    const P = PETS[owner.pet];
-    const nm = owner.petName || petDefaultName(owner);
-    html += `<div class="pet-group-h">${P.emoji || '🐾'} ${esc(nm)} 对家人</div>`;
+  pets.forEach(pet => {
+    const P = PETS[pet.type];
+    html += `<div class="pet-group-h">${P.emoji || '🐾'} ${esc(pet.name)} 的好感度</div>`;
+    html += `<div class="pet-aff-subh">它对这些人</div>`;
     obs.residents.forEach(m => {
-      const score = petScoreAt(obs, owner.id, m.id, day.index, t);
-      const stage = stageFor(score);
-      const mine = m.id === owner.id ? ' · 主人' : '';
-      html += `<div class="pet-aff-row">
-        <div class="pet-aff-name">${esc(m.name)}<em>${esc(stage.label)}${mine}</em></div>
-        <div class="pet-aff-bar"><div class="bar"><div class="bar-fill" style="width:${score}%"></div></div></div>
-        <div class="pet-aff-val">${score}</div>
-      </div>`;
+      const score = petScoreAt(obs, pet.id, m.id, day.index, t);
+      html += petAffRow(m.name, '', score, m.id === pet.ownerId ? '主人' : '');
+    });
+    html += `<div class="pet-aff-subh">这些人对它</div>`;
+    obs.residents.forEach(m => {
+      const score = humanPetScoreAt(obs, m.id, pet.id, day.index, t);
+      html += petAffRow(m.name, '', score, m.id === pet.ownerId ? '主人' : '');
     });
   });
   wrap.innerHTML = html;
@@ -4414,7 +5298,7 @@ function renderRelation(obs, day, t, isLive, idx) {
       const role = relRolesOf(r);
       const stage = stageFor(score);
       return `<div class="rdir">
-        <div class="rdir-top"><span class="rdir-a">${esc(from.name)}</span><span class="rdir-arrow">${icon('arrowRight', 13)}</span><span class="rdir-b">${esc(to.name)}</span><span class="rdir-rel">${esc(rname)}${role ? `<i>· ${esc(role)}</i>` : ''}</span><span class="rdir-score">${score}</span></div>
+        <div class="rdir-top"><span class="rdir-a">${esc(from.name)}</span><span class="rdir-arrow">${icon('arrowRight', 13)}</span><span class="rdir-b">${esc(to.name)}</span><span class="rdir-rel">${esc(rname)}${role ? `<i>· ${esc(role)}</i>` : ''}</span><span class="rdir-score">${score}</span><button class="rel-mini-edit" type="button" data-edit-rel-from="${esc(from.id)}" data-edit-rel-to="${esc(to.id)}" title="改动关系">✎</button></div>
         <div class="rdir-bar"><div class="bar"><div class="bar-fill" style="width:${score}%"></div></div><span class="rel-delta ${dt > 0 ? 'plus' : dt < 0 ? 'minus' : 'zero'}">${dt > 0 ? '+' + dt : dt < 0 ? '−' + Math.abs(dt) : '±0'}</span></div>
         <span class="rdir-stage">${stage.label}</span>
       </div>`;
@@ -4436,6 +5320,22 @@ function renderRelation(obs, day, t, isLive, idx) {
       <button class="rel-journal" type="button" data-journal="${esc(pk)}">${icon('book', 13)}<span>相处手记</span><i>${journalEvents(obs, pk, day.index, t).length} 件</i></button>
     </div>`;
   }).join('');
+}
+
+/* 好感度页：角色之间双向好感度 */
+function renderRelationAff(obs, day, t) {
+  const wrap = $('#relation-aff-live');
+  if (!wrap) return;
+  const pairs = allPairs(obs.residents);
+  if (!pairs.length) { wrap.innerHTML = ''; return; }
+  let html = `<div class="pet-group-h">角色之间 · 好感度</div>`;
+  pairs.forEach(([a, b]) => {
+    const sab = scoreDirAt(obs, a.id, b.id, day.index, t);
+    const sba = scoreDirAt(obs, b.id, a.id, day.index, t);
+    html += `<div class="rel-aff-row"><div class="rel-aff-names">${esc(a.name)} <small>→</small> ${esc(b.name)}</div><div class="rel-aff-bar"><div class="bar"><div class="bar-fill" style="width:${sab}%"></div></div></div><div class="rel-aff-val">${sab}</div></div>`;
+    html += `<div class="rel-aff-row"><div class="rel-aff-names">${esc(b.name)} <small>→</small> ${esc(a.name)}</div><div class="rel-aff-bar"><div class="bar"><div class="bar-fill" style="width:${sba}%"></div></div></div><div class="rel-aff-val">${sba}</div></div>`;
+  });
+  wrap.innerHTML = html;
 }
 
 function journalEvents(obs, pk, cutoffDay, cutoffT) {
@@ -4491,7 +5391,7 @@ function openJournal(pk) {
     </div>`, 'journal-modal');
 }
 
-function logEntryHTML(obs, e, cls) {
+function logEntryHTML(obs, e, cls, starKey) {
   let avatarHtml, lineHtml;
   if (e.kind === 'block') {
     const c = obs.residents.find(r => r.id === e.charId);
@@ -4511,30 +5411,56 @@ function logEntryHTML(obs, e, cls) {
     tags.push(`<span class="tag ${e.delta > 0 ? 'plus' : 'minus'}">${e.delta > 0 ? '+' : ''}${e.delta}</span>`);
     tags.push(`<span class="tag soft">${e.kind === 'friction' ? '小摩擦' : '默契时刻'}</span>`);
   }
-  return `<div class="log-item ${e.kind === 'moment' ? 'moment' : e.kind === 'friction' ? 'friction' : ''} ${cls || ''}" data-time="${e.time}">
+  const starred = !!(obs.starredLog && starKey && obs.starredLog[starKey]);
+  return `<div class="log-item ${e.kind === 'moment' ? 'moment' : e.kind === 'friction' ? 'friction' : ''} ${starred ? 'log-starred' : ''} ${cls || ''}" data-time="${e.time}">
+    <button class="log-star ${starred ? 'on' : ''}" type="button" data-star-key="${esc(starKey || '')}" title="${starred ? '取消重要标记' : '标记为重要'}">${starred ? '★' : '☆'}</button>
     <span class="log-time">${fmtTime(e.time)}</span>
     ${avatarHtml}
     <div class="log-body"><div class="log-line">${lineHtml}</div><div class="log-tags">${tags.join('')}</div></div>
   </div>`;
 }
 
+let logQuery = '', logStarOnly = false, lastLogFullSig = '';
+/* 全部历史记录（从入住到现在），支持搜索与重要标记 */
 function renderLog(obs, day, effT, isLive, today, force) {
-  const visible = day.log.filter(e => e.time <= effT);
-  const lastId = visible.length ? visible[visible.length - 1].id : '';
-  const sig = `${day.index}|${visible.length}|${lastId}|${obs.residents.length}|${isLive ? 1 : 0}|${Math.floor(effT)}`;
-  if (!force && sig === lastLogSig) return;
   const feed = $('#log-feed');
-  const dayChanged = lastLogDay !== day.index;
-  const prevCount = lastLogCount;
-  const grew = !dayChanged && !force && isLive && visible.length > prevCount;
-  lastLogSig = sig; lastLogDay = day.index; lastLogCount = visible.length;
-  if (!visible.length) {
-    feed.innerHTML = `<div class="log-empty">${icon('clock', 26)}<p>这一刻还没有发生什么。<br>等时间往前走一点，这里就会慢慢写满。</p></div>`;
-  } else {
-    feed.innerHTML = visible.map((e, i) => logEntryHTML(obs, e, grew && i >= prevCount ? 'new' : '')).join('');
+  if (!feed) return;
+  const cnt = $('#log-count');
+  /* 汇总所有已生成的天里的记录 */
+  let all = [];
+  (obs.days || []).forEach(d => {
+    if (!d || !d.log) return;
+    d.log.forEach(e => all.push({ day: d.index, e, key: d.index + ':' + e.id }));
+  });
+  const sig = `${all.length}|${(obs.residents || []).length}|${logQuery}|${logStarOnly ? 1 : 0}|${Object.keys(obs.starredLog || {}).length}`;
+  if (!force && sig === lastLogFullSig) return;
+  lastLogFullSig = sig;
+  const q = logQuery.trim().toLowerCase();
+  let shown = all;
+  if (logStarOnly) shown = shown.filter(x => obs.starredLog && obs.starredLog[x.key]);
+  if (q) shown = shown.filter(x => {
+    const e = x.e;
+    let text = String(e.text || '') + ' ' + String(e.tag || '') + ' ' + String(e.label || '');
+    if (e.pair && Array.isArray(e.pair)) e.pair.forEach(id => { const c = obs.residents.find(r => r.id === id); if (c) text += ' ' + c.name; });
+    if (e.charId) { const c = obs.residents.find(r => r.id === e.charId); if (c) text += ' ' + c.name; }
+    return text.toLowerCase().includes(q);
+  });
+  if (cnt) cnt.textContent = `${shown.length} / ${all.length} 条`;
+  if (!shown.length) {
+    feed.innerHTML = `<div class="log-empty-note">${all.length ? '没有符合的记录。' : '还没有记录。等住客在屋里过上一阵，故事会慢慢写满。'}</div>`;
+    return;
   }
-  if (grew && logFollow) feed.scrollTop = feed.scrollHeight;
-  else if (force && isLive && logFollow) feed.scrollTop = feed.scrollHeight;
+  let html = '', curDay = -1;
+  shown.forEach(x => {
+    if (x.day !== curDay) {
+      curDay = x.day;
+      const d = obs.days[x.day];
+      html += `<div class="log-day-sep">第 ${x.day + 1} 天 · ${d ? shortDate(d.date) + ' ' + d.weekday : ''}</div>`;
+    }
+    html += logEntryHTML(obs, x.e, '', x.key);
+  });
+  feed.innerHTML = html;
+  feed.scrollTop = feed.scrollHeight;
 }
 
 /* ---------- interactions ---------- */
@@ -4668,6 +5594,16 @@ function bindEvents() {
     const edge = e.target.closest('.rg-edge');
     if (edge) { openRelPicker(edge.dataset.relFrom, edge.dataset.relTo); return; }
   });
+  $('#house-info').addEventListener('change', e => {
+    const rs = e.target.closest('[data-room-for]');
+    if (rs) {
+      const d = curDraft();
+      if (!d.roomAssign) d.roomAssign = {};
+      d.roomAssign[rs.dataset.roomFor] = rs.value;
+      save();
+      toast('已指定 TA 的房间；情侣入住后会自动安排同床。');
+    }
+  });
 
   /* observe screen */
   $('#floor-tabs').addEventListener('click', e => {
@@ -4678,22 +5614,146 @@ function bindEvents() {
   $('#btn-live').addEventListener('click', goLive);
   $('#btn-next-day').addEventListener('click', advanceDay);
   $('#timeline').addEventListener('input', e => scrubTo(e.target.value));
-  $('#log-feed').addEventListener('click', e => { const it = e.target.closest('.log-item'); if (it) jumpToTime(Number(it.dataset.time) + 0.6); });
+  $('#log-feed').addEventListener('click', e => {
+    const star = e.target.closest('[data-star-key]');
+    if (star) {
+      const obs = currentObs(); if (!obs) return;
+      if (!obs.starredLog) obs.starredLog = {};
+      const key = star.dataset.starKey;
+      if (obs.starredLog[key]) delete obs.starredLog[key]; else obs.starredLog[key] = true;
+      lastLogFullSig = '';
+      renderLog(obs, null, 0, false, false, true);
+      save(true);
+      return;
+    }
+    const it = e.target.closest('.log-item');
+    if (it && it.dataset.time) jumpToTime(Number(it.dataset.time) + 0.6);
+  });
   $('#log-feed').addEventListener('scroll', () => { const f = $('#log-feed'); logFollow = f.scrollHeight - f.scrollTop - f.clientHeight < 36; });
   const addHandler = e => {
+    const ed = e.target.closest('[data-action="edit-resident"]');
+    if (ed) { editResidentInObs(ed.dataset.id); return; }
+    const rm = e.target.closest('[data-action="remove-resident"]');
+    if (rm) { removeResidentFromObs(rm.dataset.id); return; }
     if (!e.target.closest('[data-action="add-resident"]')) return;
     openCharModal({ eyebrow: 'NEW RESIDENT', title: '再添一位住客', sub: 'TA 今天就会住进来，和屋里的人一起过日子。', onSave: addResidentToObs });
   };
   $('#residents-live').addEventListener('click', addHandler);
-  $('#relation-live').addEventListener('click', addHandler);
   $('#pets-live').addEventListener('click', e => {
     const rb = e.target.closest('[data-rename-pet]');
     if (rb) { openRenamePet(rb.dataset.renamePet); return; }
+    const del = e.target.closest('[data-remove-pet]');
+    if (del) { removePetFromObs(del.dataset.removePet); return; }
+    if (e.target.closest('[data-action="add-pet"]')) { openPetPicker(); return; }
   });
+  /* 宠物选择器：主人切换 / 加一只 / 减一只 */
+  $('#modal-root').addEventListener('click', e => {
+    const ow = e.target.closest('[data-pet-owner]');
+    if (ow) {
+      petPickerOwnerId = ow.dataset.petOwner;
+      const obs = currentObs(); if (obs) openModal(petPickerHTML(obs), 'pet-picker-modal');
+      return;
+    }
+    const plus = e.target.closest('[data-pet-plus-one]');
+    const minus = e.target.closest('[data-pet-minus-one]');
+    if (plus || minus) {
+      const obs = currentObs(); if (!obs) return;
+      const owner = obs.residents.find(c => c.id === petPickerOwnerId) || obs.residents[0];
+      if (!owner) return;
+      normalizeCharPets(owner);
+      const t = plus ? plus.dataset.petPlusOne : minus.dataset.petMinusOne;
+      if (plus) { owner.pets.push({ id: newPetId(t), type: t, name: PETS[t].name }); toast(`给 ${owner.name} 添了一只${PETS[t].name}。`); }
+      else { const i = owner.pets.findIndex(p => p.type === t); if (i >= 0) owner.pets.splice(i, 1); }
+      petPickerRefresh();
+    }
+  });
+
+  /* 伸缩页：tab 切换 + 横向滑动同步 */
+  let scrollTabTimer = null, dragMoved = false;
+  const drawer = $('#info-drawer');
+  const drawerTabs = $('#drawer-tabs');
+  const drawerBody = $('#drawer-body');
+  function setDrawerPage(idx) {
+    $$('.drawer-tab').forEach((b, i) => b.classList.toggle('on', i === idx));
+    if (drawerBody) drawerBody.scrollTo({ left: idx * drawerBody.clientWidth, behavior: 'smooth' });
+    if (drawer) drawer.dataset.page = String(idx);
+  }
+  if ($('#drawer-tabs')) $('#drawer-tabs').addEventListener('click', e => {
+    const t = e.target.closest('[data-page]');
+    if (t) setDrawerPage($$('.drawer-tab').indexOf(t));
+  });
+  if (drawerBody) {
+    let scrollTimer = null;
+    drawerBody.addEventListener('scroll', () => {
+      clearTimeout(scrollTabTimer);
+      scrollTimer = setTimeout(() => {
+        const i = Math.round(drawerBody.scrollLeft / Math.max(1, drawerBody.clientWidth));
+        $$('.drawer-tab').forEach((b, j) => b.classList.toggle('on', j === i));
+      }, 80);
+    });
+  }
+  /* 把手：点击展开/收起，拖拽调整高度 */
+  let dragStartY = 0, dragStartH = 420, dragging = false;
+  const handle = $('#drawer-handle');
+  if (handle) {
+    handle.addEventListener('click', e => {
+      if (dragMoved) { dragMoved = false; return; }
+      drawer.classList.toggle('collapsed');
+    });
+    handle.addEventListener('pointerdown', e => {
+      if (!drawerBody) return;
+      dragging = true; dragMoved = false; dragStartY = e.clientY;
+      drawer.classList.add('dragging');
+      try { handle.setPointerCapture(e.pointerId); } catch (_) {}
+    });
+    handle.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      const dy = dragStartY - e.clientY;
+      if (Math.abs(dy) > 5) dragMoved = true;
+      const cur = parseFloat(getComputedStyle(drawer).getPropertyValue('--drawer-h')) || 420;
+      const nh = clamp(cur + dy, 90, Math.min(760, window.innerHeight * 0.78));
+      drawer.style.setProperty('--drawer-h', nh + 'px');
+      drawer.classList.remove('collapsed');
+      dragStartY = e.clientY;
+    });
+    const endDrag = () => { if (!dragging) return; dragging = false; drawer.classList.remove('dragging'); };
+    handle.addEventListener('pointerup', endDrag);
+    handle.addEventListener('pointercancel', endDrag);
+  }
+  /* 记录：搜索 / 星标筛选 / 点星标 */
+  const search = $('#log-search');
+  if (search) search.addEventListener('input', e => { logQuery = e.target.value; lastLogFullSig = ''; const obs = currentObs(); if (obs) renderLog(obs, obs.days[obs.viewDay], 1440, false, false, true); });
+  const starFilter = $('#log-star-filter');
+  if (starFilter) starFilter.addEventListener('click', () => {
+    logStarOnly = !logStarOnly;
+    starFilter.classList.toggle('on', logStarOnly);
+    starFilter.setAttribute('aria-pressed', logStarOnly ? 'true' : 'false');
+    starFilter.textContent = logStarOnly ? '★ 只看重要' : '☆ 全部记录';
+    lastLogFullSig = ''; const obs = currentObs(); if (obs) renderLog(obs, obs.days[obs.viewDay], 1440, false, false, true);
+  });
+  /* 关系页：观察期内改关系 */
   $('#relation-live').addEventListener('click', e => {
+    const ed = e.target.closest('[data-edit-rel-from]');
+    if (ed) {
+      const obs = currentObs(); if (!obs) return;
+      openRelPicker(ed.dataset.editRelFrom, ed.dataset.editRelTo, {
+        roster: obs.residents, rels: obs.rels,
+        onSave: () => {
+          /* 关系变了：重建所有天的好感度与分床安排 */
+          Object.keys(obs.days || {}).forEach(di => rebuildDay(obs, Number(di)));
+          ensurePetAff(obs);
+          lastLogSig = ''; lastLogFullSig = ''; lastPeopleSig = ''; lastLogDay = -1; lastLogCount = 0;
+          renderObserveLive(true); save(true);
+        }
+      });
+      return;
+    }
     const jb = e.target.closest('[data-journal]');
     if (jb) openJournal(jb.dataset.journal);
+    if (e.target.closest('[data-action="add-resident"]')) { openCharModal({ eyebrow: 'NEW RESIDENT', title: '再添一位住客', sub: 'TA 今天就会住进来，和屋里的人一起过日子。', onSave: addResidentToObs }); }
   });
+  /* 好感度页也支持加人 */
+  $('#relation-aff-live') && $('#relation-aff-live').addEventListener('click', addHandler);
 
   /* modal & lifecycle */
   $('#modal-root').addEventListener('click', e => { if (e.target.closest('[data-close]')) closeModal(); });
@@ -4716,7 +5776,7 @@ function init() {
   window.__TW = {
     getState: () => state, currentObs, buildSchedule, generateHouseChoices, ensureDay, rebuildDay, todayIdx, nowInfo,
     ACT, OCCUPATIONS, OCC_KEYS, HOBBIES, TRAITS, HABITS, applyRoomNames, landingHouse, houseSVG,
-    todayISO, addDaysISO, stageFor, scoreAt, buildMoments
+    todayISO, addDaysISO, stageFor, scoreAt, buildMoments, bedPlanFor, allPets, occOf, viewBoxFor
   };
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
