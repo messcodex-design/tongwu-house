@@ -6134,7 +6134,7 @@ else init();
     if (!vid) { vid = 'v_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10); try { localStorage.setItem('tw_visitor_id', vid); } catch (e) {} }
     let geo = { country: '', city: '', region: '' };
     try {
-      const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 2500);
+      const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 6000);
       const r = await fetch('https://ipwho.is/?lang=zh-CN', { signal: ctl.signal });
       clearTimeout(to);
       if (r.ok) { const g = await r.json(); if (g && g.success) geo = { country: g.country || '', city: g.city || '', region: g.region || '' }; }

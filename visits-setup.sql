@@ -28,3 +28,8 @@ create policy "tongwu_visits_insert" on public.tongwu_visits
 drop policy if exists "tongwu_visits_read" on public.tongwu_visits;
 create policy "tongwu_visits_read" on public.tongwu_visits
   for select to anon using (true);
+
+-- 清理：允许删除记录（方便清空测试数据/重置统计）
+drop policy if exists "tongwu_visits_delete" on public.tongwu_visits;
+create policy "tongwu_visits_delete" on public.tongwu_visits
+  for delete to anon using (true);
