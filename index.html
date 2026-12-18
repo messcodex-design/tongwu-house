@@ -600,6 +600,26 @@ body.modal-open .toast-wrap{top:18px;bottom:auto;flex-direction:column}
 .resident-tools{display:flex;gap:4px;margin-top:5px}
 .resident-tools button{font-size:10.5px;padding:3px 8px;border-radius:8px;border:1px solid var(--line);background:var(--paper-3);color:var(--muted)}
 .resident-tools button:hover{border-color:var(--accent);color:var(--accent-2)}
+/* ---------- 多人共享 ---------- */
+.page-head-actions{margin-top:10px;display:flex;gap:8px;align-items:center}
+.share-bar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:0 0 14px;padding:8px 14px;border-radius:14px;background:var(--sage-soft);border:1px solid rgba(109,145,125,.28);font-size:12px;color:var(--ink-2)}
+.share-tag{font-weight:700;color:var(--sage);letter-spacing:.04em}
+.share-code b{font-family:var(--serif);font-size:15px;letter-spacing:.14em;color:var(--ink)}
+.share-sep{width:1px;height:16px;background:rgba(109,145,125,.35)}
+.share-members{font-weight:600}
+.share-sync{margin-left:auto;font-size:11px;color:var(--sage)}
+.share-sync.dirty{color:var(--accent-2)}
+.share-toggle{display:flex;align-items:flex-start;gap:8px;margin:12px 2px 4px;padding:10px 12px;border-radius:12px;border:1px dashed var(--line-2);background:var(--paper-3);font-size:12px;line-height:1.5;cursor:pointer}
+.share-toggle input{margin-top:2px;accent-color:var(--accent)}
+.share-toggle b{display:block;color:var(--ink);font-size:12.5px}
+.share-toggle small{color:var(--muted)}
+.share-code-big{font-family:var(--serif);font-size:34px;font-weight:700;letter-spacing:.2em;text-align:center;padding:16px;border-radius:14px;background:var(--paper-2);border:1px dashed var(--line-2);color:var(--ink)}
+.member-row{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid var(--line)}
+.member-row:last-child{border-bottom:0}
+.member-ava{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:12px;flex:none}
+.member-name{flex:1;font-size:13px;font-weight:700}
+.member-role{font-size:10.5px;color:var(--muted)}
+.join-code-input{font-family:var(--serif);font-size:20px;letter-spacing:.18em;text-transform:uppercase;text-align:center}
 .pet-mover.walking text{animation:petWiggle .35s ease-in-out infinite alternate;transform-origin:center}
 @keyframes petWiggle{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
 
@@ -757,9 +777,12 @@ textarea.input{resize:vertical;min-height:64px;line-height:1.5}
   <section id="screen-landing" class="screen active">
     <div class="houses-page">
       <div class="page-head compact">
-        <div class="eyebrow">同屋 · 实时观察日记</div>
-        <h1>我的小屋</h1>
+      <div class="eyebrow">同屋 · 实时观察日记</div>
+      <h1>我的小屋</h1>
+      <div class="page-head-actions">
+        <button class="btn soft sm" id="btn-join-house" type="button">用邀请码加入</button>
       </div>
+    </div>
       <div class="houses-list" id="houses-list"></div>
     </div>
   </section>
@@ -814,6 +837,15 @@ textarea.input{resize:vertical;min-height:64px;line-height:1.5}
         <button class="btn soft sm hidden" id="btn-live"><i data-ic="refresh" data-size="15"></i>回到此刻</button>
       </div>
       <button class="btn soft sm day-next" id="btn-next-day" title="把明天提前排上，看看会发生什么"><i data-ic="sun" data-size="15"></i>提前过一天</button>
+    </div>
+    <div class="share-bar hidden" id="share-bar">
+      <span class="share-tag">共享小屋</span>
+      <span class="share-code">邀请码 <b id="share-code-text">——</b></span>
+      <button class="btn soft sm" id="btn-copy-code" type="button">复制邀请码</button>
+      <span class="share-sep"></span>
+      <span class="share-members" id="share-members">1 位成员</span>
+      <button class="btn ghost sm" id="btn-share-info" type="button">成员与邀请</button>
+      <span class="share-sync" id="share-sync">已同步</span>
     </div>
     <div class="day-pills hidden" id="day-pills"></div>
 
@@ -3866,6 +3898,175 @@ function activeBlock(blocks, time) {
 /* ------------------------------------------------------------
    8. state & persistence
    ------------------------------------------------------------ */
+/* ============================================================
+   多人共享层
+   ------------------------------------------------------------
+   填入 Supabase 项目的 URL 与 anon public key 即为真云端共享；
+   留空时自动使用浏览器本地模拟，方便先体验邀请码流程。
+   建表 SQL 见页面底部「共享说明」弹窗。
+   ============================================================ */
+const CLOUD_CONFIG = { url: '', key: '' };
+const MEMBER_KEY = 'tongwu_member_v1';
+const H_TABLE = 'tongwu_houses', M_TABLE = 'tongwu_members';
+const MEMBER_COLORS = ['#D98B6A', '#6E9C8A', '#6C8FB5', '#C9A25C', '#A385B0', '#CE7E8C'];
+let cloudTimer = null, cloudPollTimer = null, cloudBusy = false;
+const lastPushedHash = {};
+function cloudReady() { return !!(CLOUD_CONFIG.url && CLOUD_CONFIG.key); }
+function myMember() {
+  try {
+    const m = JSON.parse(localStorage.getItem(MEMBER_KEY) || 'null');
+    if (m && m.id) return m;
+  } catch (e) { /* ignore */ }
+  const m = { id: 'm_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), nickname: '', color: MEMBER_COLORS[Math.floor(Math.random() * MEMBER_COLORS.length)] };
+  try { localStorage.setItem(MEMBER_KEY, JSON.stringify(m)); } catch (e) { /* ignore */ }
+  return m;
+}
+function saveMember(m) { try { localStorage.setItem(MEMBER_KEY, JSON.stringify(m)); } catch (e) { /* ignore */ } }
+function mockKey(kind, code) { return 'tongwu_mock_' + kind + '_' + String(code).toUpperCase(); }
+function makeInviteCode() {
+  const s = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let out = '';
+  for (let i = 0; i < 6; i++) out += s[Math.floor(Math.random() * s.length)];
+  return out;
+}
+async function cloudReq(method, table, qs, body, prefer) {
+  const u = CLOUD_CONFIG.url.replace(/\/+$/, '') + '/rest/v1/' + table + (qs || '');
+  const h = { apikey: CLOUD_CONFIG.key, Authorization: 'Bearer ' + CLOUD_CONFIG.key, 'Content-Type': 'application/json' };
+  if (prefer) h.Prefer = prefer;
+  const r = await fetch(u, { method, headers: h, body: body === undefined ? undefined : JSON.stringify(body) });
+  const txt = await r.text();
+  if (!r.ok) throw new Error(table + ' ' + r.status + ' ' + txt.slice(0, 160));
+  return txt ? JSON.parse(txt) : null;
+}
+const cloudApi = {
+  async getHouse(code) {
+    code = String(code || '').toUpperCase().trim();
+    if (!cloudReady()) {
+      const raw = localStorage.getItem(mockKey('house', code));
+      return raw ? JSON.parse(raw) : null;
+    }
+    const rows = await cloudReq('GET', H_TABLE, '?code=eq.' + encodeURIComponent(code) + '&select=code,state,version,updated_at');
+    return rows && rows[0] ? rows[0] : null;
+  },
+  async createHouse(code, state) {
+    code = String(code || '').toUpperCase();
+    const row = { code, state, version: 1, updated_at: new Date().toISOString() };
+    if (!cloudReady()) {
+      localStorage.setItem(mockKey('house', code), JSON.stringify(row));
+      localStorage.setItem(mockKey('members', code), JSON.stringify([]));
+      return true;
+    }
+    const r = await cloudReq('POST', H_TABLE, '', row, 'return=representation');
+    return !!(r && r.length);
+  },
+  async updateHouse(code, state, version) {
+    code = String(code || '').toUpperCase();
+    const stamp = new Date().toISOString();
+    if (!cloudReady()) {
+      const raw = localStorage.getItem(mockKey('house', code));
+      const h = raw ? JSON.parse(raw) : null;
+      if (!h || h.version !== version) return { ok: false, current: h };
+      h.state = state; h.version = version + 1; h.updated_at = stamp;
+      localStorage.setItem(mockKey('house', code), JSON.stringify(h));
+      return { ok: true, version: h.version };
+    }
+    const rows = await cloudReq('PATCH', H_TABLE, '?code=eq.' + encodeURIComponent(code) + '&version=eq.' + version,
+      { state, version: version + 1, updated_at: stamp }, 'return=representation');
+    return rows && rows.length ? { ok: true, version: rows[0].version } : { ok: false, current: await this.getHouse(code) };
+  },
+  async addMember(code, m) {
+    code = String(code || '').toUpperCase();
+    if (!cloudReady()) {
+      const arr = JSON.parse(localStorage.getItem(mockKey('members', code)) || '[]');
+      if (!arr.some(x => x.member_id === m.id)) {
+        arr.push({ member_id: m.id, nickname: m.nickname || '朋友', color: m.color || MEMBER_COLORS[0], joined_at: new Date().toISOString() });
+        localStorage.setItem(mockKey('members', code), JSON.stringify(arr));
+      }
+      return;
+    }
+    await cloudReq('POST', M_TABLE, '', {
+      code, member_id: m.id, nickname: m.nickname || '朋友',
+      color: m.color || MEMBER_COLORS[0], joined_at: new Date().toISOString()
+    }, 'return=minimal,resolution=merge-duplicates');
+  },
+  async listMembers(code) {
+    code = String(code || '').toUpperCase();
+    if (!cloudReady()) return JSON.parse(localStorage.getItem(mockKey('members', code)) || '[]');
+    const rows = await cloudReq('GET', M_TABLE, '?code=eq.' + encodeURIComponent(code) + '&select=member_id,nickname,color,joined_at&order=joined_at');
+    return rows || [];
+  }
+};
+function setSync(text, dirty) {
+  const el = $('#share-sync'); if (!el) return;
+  el.textContent = text; el.classList.toggle('dirty', !!dirty);
+}
+function cloudPayload(obs) {
+  const o = deepCopy(obs);
+  o.viewTime = null; o.viewDay = 0;   /* 各人看哪一天是本地视图，不互相覆盖 */
+  delete o.cloudVersion;              /* 版本号由云端管，不参与内容比较 */
+  return o;
+}
+function localHouseByCode(code) {
+  const c = String(code || '').toUpperCase();
+  return (state.houses || []).find(h => h && String(h.cloudCode || '').toUpperCase() === c) || null;
+}
+function persistLocal() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* ignore */ }
+}
+async function pushCloud(obsId) {
+  const obs = (state.houses || []).find(h => h && h.id === obsId);
+  if (!obs || !obs.cloudCode || cloudBusy) return;
+  const payload = cloudPayload(obs);
+  const hash = JSON.stringify(payload);
+  if (lastPushedHash[obsId] === hash) return;
+  cloudBusy = true;
+  setSync('同步中…', true);
+  try {
+    const res = await cloudApi.updateHouse(obs.cloudCode, payload, obs.cloudVersion || 1);
+    if (res.ok) {
+      obs.cloudVersion = res.version;
+      lastPushedHash[obsId] = hash;
+      persistLocal(); setSync(cloudReady() ? '已同步' : '本地演示');
+    } else {
+      setSync('别人改了，正在拉取…', true);
+      await pullCloud(obs.cloudCode, true);
+    }
+  } catch (e) { setSync('同步失败，稍后重试', true); }
+  cloudBusy = false;
+}
+function schedulePush(obsId) {
+  if (!obsId) return;
+  clearTimeout(cloudTimer);
+  cloudTimer = setTimeout(() => pushCloud(obsId), 1500);
+}
+async function pullCloud(code, force) {
+  code = String(code || '').toUpperCase();
+  const local = localHouseByCode(code);
+  if (!local) return false;
+  const row = await cloudApi.getHouse(code);
+  if (!row) return false;
+  if (!force && row.version <= (local.cloudVersion || 1)) return false;
+  const keep = { viewDay: local.viewDay, viewTime: local.viewTime, activeFloor: local.activeFloor };
+  const fresh = deepCopy(row.state || {});
+  fresh.id = local.id;                 /* 本地 id 不变，动画与界面状态不丢 */
+  fresh.viewDay = keep.viewDay; fresh.viewTime = keep.viewTime; fresh.activeFloor = keep.activeFloor;
+  const idx = state.houses.indexOf(local);
+  state.houses[idx] = fresh;
+  fresh.cloudCode = code; fresh.cloudVersion = row.version;
+  persistLocal();
+  if (state.phase === 'observe' && state.activeId === fresh.id) renderObserve();
+  lastPushedHash[fresh.id] = JSON.stringify(cloudPayload(fresh));
+  setSync(cloudReady() ? '已同步' : '本地演示');
+  return true;
+}
+function startCloudPolling() {
+  if (cloudPollTimer) return;
+  cloudPollTimer = setInterval(() => {
+    const obs = currentObs();
+    if (state && state.phase === 'observe' && obs && obs.cloudCode) pullCloud(obs.cloudCode, false).catch(() => {});
+  }, 3000);
+}
+
 const STORAGE_KEY = 'tongwu_house_v2';
 let state = null;
 let houseChoices = null;
@@ -3879,7 +4080,7 @@ function defaultState() {
   return { v: 3, phase: 'landing', houses: [], activeId: null, draft: blankDraft() };
 }
 function blankDraft() {
-  return { roster: [], selectedHouseId: null, selectedResidentIds: [], rels: {}, roomAssign: {} };
+  return { roster: [], selectedHouseId: null, selectedResidentIds: [], rels: {}, roomAssign: {}, shared: false };
 }
 function currentObs() {
   if (!state || !state.activeId || !Array.isArray(state.houses)) return null;
@@ -3957,10 +4158,15 @@ function save(immediate) {
   if (!immediate && now - lastSaveAt < 1200) return;
   lastSaveAt = now;
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    persistLocal();
     const st = $('#save-text');
-    if (st) st.textContent = '已自动保存';
+    if (st) {
+      const obs = currentObs();
+      st.textContent = obs && obs.cloudCode ? (cloudReady() ? '共享中 · 已保存' : '本地演示 · 已保存') : '已自动保存';
+    }
   } catch (e) { /* storage might be full or blocked */ }
+  const obs = currentObs();
+  if (obs && obs.cloudCode) schedulePush(obs.id);
 }
 function getHouseChoices() {
   if (!houseChoices) houseChoices = generateHouseChoices();
@@ -4050,7 +4256,7 @@ function houseCardHTML(h) {
     <span class="hc-art" style="--wall:${P.wall};--floor:${P.floors.living}">${houseSVG(h.house, { mini: true, noPeople: true })}</span>
     <span class="hc-meta">
       <b class="hc-name">${esc(h.name)}</b>
-      <span class="hc-info">${esc(h.house.sizeName)}</span>
+      <span class="hc-info">${esc(h.house.sizeName)}${h.cloudCode ? ' · 共享 ' + esc(h.cloudCode) : ''}</span>
       <span class="hc-day">${esc(dayLine)}</span>
     </span>
     <span class="hc-arrow">${icon('arrowRight', 18)}</span>
@@ -4587,13 +4793,13 @@ function openRelPicker(fromId, toId, ctx) {
   paint();
 }
 function renderHouseInfo(h) {
-  const roster = curDraft().roster;
+  const d = curDraft();
+  const roster = d.roster;
   const cap = h.capacity;
   const pickable = roster.length > cap;
   const sel = curDraft().selectedResidentIds;
   ensureDraftRels(curDraft());
   const P = PALETTE_MAP[h.styleId];
-  const d = curDraft();
   if (!d.roomAssign) d.roomAssign = {};
   const bedOptsHTML = (curRoom) => (h.bedrooms || []).map(bk => {
     const fl = bk.indexOf('b_') === 0 ? (h.floors && h.floors[0]) : bk.indexOf('f_') === 0 ? ((h.floors || [])[1] || (h.floors && h.floors[0])) : bk.indexOf('s_') === 0 ? ((h.floors || [])[2] || (h.floors && h.floors[0])) : h;
@@ -4640,6 +4846,9 @@ function renderHouseInfo(h) {
     </div>
     ${relBlock}
     ${roster.length === 0 ? `<div class="warn-box">${icon('info', 15)}<span>还没有住客。先去创建一位，再回来选小屋。</span></div>` : ''}
+    <label class="share-toggle"><input type="checkbox" id="cf-shared" ${d.shared ? 'checked' : ''}>
+      <span><b>创建共享小屋（生成邀请码）</b><small>朋友凭邀请码加入，一起观察同一间小屋；不勾选就只是本地小屋。</small></span>
+    </label>
     <button class="btn accent lg block" id="btn-move-in" ${canMove ? '' : 'disabled'}><span>让 TA 们住进来</span>${icon('arrowRight', 18)}</button>`;
 }
 function togglePick(id) {
@@ -4668,10 +4877,11 @@ function removeRosterChar(id) {
   save();
   toast(`已把 ${c.name} 从名单里移除。`);
 }
-function moveIn() {
+async function moveIn() {
   const h = selectedHouse();
   ensureSelection(h.capacity);
   const d = curDraft();
+  const shared = !!d.shared;
   const ids = d.selectedResidentIds;
   const residents = d.roster.filter(c => ids.includes(c.id));
   if (!residents.length) { toast('至少需要一位住客。'); return; }
@@ -4681,12 +4891,30 @@ function moveIn() {
   const obs = { id: 'house_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: `${house.sizeName} · ${residents.map(r => r.name).join('、')}`, createdAt: Date.now(), house, residents: deepCopy(residents), capacity: house.capacity, startDate: now.iso, startAt: Date.now(), days: [], ledger: [], petLedger: [], petAff: {}, viewDay: 0, viewTime: null, activeFloor: house.isMulti ? (house.coverFloor || 0) : 0, rels: deepCopy(d.rels || {}), roomAssign: deepCopy(d.roomAssign || {}) };
   ensurePetAff(obs);
   ensureDay(obs, 0);
+  if (shared) {
+    obs.cloudCode = makeInviteCode();
+    obs.cloudVersion = 1;
+    lastPushedHash[obs.id] = JSON.stringify(cloudPayload(obs)); /* 防止自动推送抢在创建之前 */
+  }
   state.houses.push(obs);
   state.activeId = obs.id;
   state.draft = blankDraft();
   lastLogSig = ''; lastPeopleSig = ''; lastStageHouseKey = ''; lastTimelineSig = '';
   showScreen('observe');
   save(true);
+  if (shared) {
+    try {
+      await new Promise(resolve => ensureNickname(resolve));
+      await cloudApi.createHouse(obs.cloudCode, cloudPayload(obs));
+      await cloudApi.addMember(obs.cloudCode, myMember());
+      lastPushedHash[obs.id] = JSON.stringify(cloudPayload(obs));
+      renderShareBar(obs);
+      openShareInfo();
+    } catch (e) {
+      delete lastPushedHash[obs.id];
+      toast('小屋已建好，但云端创建失败：' + e.message);
+    }
+  }
   toast(`${residents.map(r => r.name).join('、')} 住进了${house.sizeName}。`);
 }
 
@@ -4765,6 +4993,7 @@ function renderObserve() {
   const P = PALETTE_MAP[obs.house.styleId] || PALETTES[0];
   $('#stage-house-name').textContent = obs.house.familyName;
   lastLogSig = ''; lastLogFullSig = ''; lastTimelineSig = ''; lastPillsSig = ''; lastLogDay = -1; lastLogCount = 0; logFollow = true;
+  renderShareBar(obs);
   renderObserveLive(true);
 }
 
@@ -5116,6 +5345,114 @@ function renderPets(obs) {
       <button type="button" class="pet-row-del" data-remove-pet="${esc(pet.id)}" title="送走这只">送走</button>
     </div>`;
   }).join('') + addBtn;
+}
+
+/* ---------- 多人共享界面 ---------- */
+function ensureNickname(cb, force) {
+  const m = myMember();
+  if (m.nickname && !force) { cb(m); return; }
+  openModal(`${modalHead('SHARE', force ? '改个昵称' : '先告诉大家你是谁', '朋友会用这个昵称看到你，之后也能改。', true)}
+    <div class="modal-body"><label class="field-label" for="share-nick">你的昵称</label>
+      <input class="input" id="share-nick" maxlength="10" placeholder="例如：小满" value="${esc(m.nickname || '')}" autocomplete="off"></div>
+    <div class="modal-foot"><span class="foot-note">最多 10 个字</span><div class="foot-btns">
+      <button class="btn ghost" data-close="1">取消</button><button class="btn accent" id="share-nick-save">继续</button></div></div>`, 'nick-modal');
+  const inp = $('#share-nick'); if (inp) inp.focus();
+  const commit = () => {
+    const v = String(inp.value || '').trim(); if (!v) { inp.focus(); return; }
+    m.nickname = v; saveMember(m); closeModal(); cb(m);
+  };
+  $('#share-nick-save').addEventListener('click', commit);
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') commit(); });
+}
+function copyText(t) {
+  try { navigator.clipboard.writeText(t).then(() => toast('邀请码已复制：' + t)).catch(() => fallbackCopy(t)); }
+  catch (e) { fallbackCopy(t); }
+}
+function fallbackCopy(t) {
+  const ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); toast('邀请码已复制：' + t); } catch (e) { toast('邀请码：' + t); }
+  ta.remove();
+}
+function openJoinModal() {
+  ensureNickname(m => {
+    openModal(`${modalHead('JOIN HOUSE', '加入朋友的小屋', '输入朋友给你的 6 位邀请码，就能一起观察同一间小屋。', true)}
+      <div class="modal-body">
+        <label class="field-label" for="join-code">邀请码</label>
+        <input class="input join-code-input" id="join-code" maxlength="6" placeholder="ABC234" autocomplete="off">
+        <p class="field-hint">用「${esc(m.nickname)}」的身份加入；加入后你的改动会同步给屋里所有人。</p>
+      </div>
+      <div class="modal-foot"><span class="foot-note">不区分大小写</span><div class="foot-btns">
+        <button class="btn ghost" data-close="1">取消</button><button class="btn accent" id="join-go">加入小屋</button></div></div>`, 'join-modal');
+    const inp = $('#join-code'); if (inp) inp.focus();
+    const go = async () => {
+      const code = String(inp.value || '').toUpperCase().trim();
+      if (code.length !== 6) { toast('邀请码是 6 位字母或数字。'); return; }
+      const btn = $('#join-go'); if (btn) { btn.disabled = true; btn.textContent = '正在加入…'; }
+      try {
+        const row = await cloudApi.getHouse(code);
+        if (!row || !row.state) {
+          toast('没找到这个邀请码，检查一下？');
+          if (btn) { btn.disabled = false; btn.textContent = '加入小屋'; }
+          return;
+        }
+        await cloudApi.addMember(code, m);
+        let local = localHouseByCode(code);
+        if (local) {
+          local.cloudVersion = row.version;
+          lastPushedHash[local.id] = JSON.stringify(cloudPayload(local));
+        } else {
+          const o = deepCopy(row.state);
+          o.id = String(o.id || ('house_' + Date.now().toString(36)));
+          o.cloudCode = code.toUpperCase(); o.cloudVersion = row.version;
+          state.houses.push(o); local = o;
+        }
+        persistLocal();
+        state.activeId = local.id;
+        closeModal();
+        showScreen('observe');
+        /* 页面初始化可能补齐 days 等字段：等它稳定后再记基准，避免把旧内容推上去 */
+        lastPushedHash[local.id] = JSON.stringify(cloudPayload(local));
+        toast(`已加入小屋，欢迎 ${m.nickname}！`);
+      } catch (e) {
+        toast('加入失败：' + e.message);
+        if (btn) { btn.disabled = false; btn.textContent = '加入小屋'; }
+      }
+    };
+    $('#join-go').addEventListener('click', go);
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+  });
+}
+function openShareInfo() {
+  const obs = currentObs(); if (!obs || !obs.cloudCode) return;
+  cloudApi.listMembers(obs.cloudCode).then(rows => {
+    openModal(`${modalHead('SHARE', '邀请朋友一起住', '把邀请码发给朋友，对方在首页点「用邀请码加入」就能进来。', true)}
+      <div class="modal-body">
+        <div class="share-code-big">${esc(obs.cloudCode)}</div>
+        <button class="btn soft block" id="share-copy-2" style="margin-top:10px">复制邀请码</button>
+        <button class="btn ghost block" id="share-edit-nick" style="margin-top:8px">改我的昵称</button>
+        <div class="field-label" style="margin-top:18px">屋里的人（${rows.length}）</div>
+        ${rows.map(r => `<div class="member-row"><span class="member-ava" style="background:${esc(r.color || '#6E9C8A')}">${esc(String(r.nickname || '?').slice(0, 1))}</span><span class="member-name">${esc(r.nickname || '朋友')}</span><span class="member-role">${r.member_id === myMember().id ? '我' : '成员'}</span></div>`).join('')}
+        <p class="field-hint" style="margin-top:14px">${cloudReady()
+          ? '改动会自动同步给所有成员（约 3 秒）。'
+          : '当前是本地演示模式：同一浏览器多开标签页也能看到同步效果；填入 Supabase 配置后即可真正跨设备共享。'}</p>
+      </div>
+      <div class="modal-foot"><span class="foot-note">${cloudReady() ? '云端共享已开启' : '本地演示模式'}</span><div class="foot-btns"><button class="btn accent" data-close="1">知道了</button></div></div>`, 'share-info-modal');
+    const cp = $('#share-copy-2'); if (cp) cp.addEventListener('click', () => copyText(obs.cloudCode));
+    const en = $('#share-edit-nick');
+    if (en) en.addEventListener('click', () => ensureNickname(mm => {
+      cloudApi.addMember(obs.cloudCode, mm).then(() => { closeModal(); openShareInfo(); });
+    }, true));
+  }).catch(e => toast('读取成员失败：' + e.message));
+}
+function renderShareBar(obs) {
+  const bar = $('#share-bar'); if (!bar) return;
+  if (!obs || !obs.cloudCode) { bar.classList.add('hidden'); return; }
+  bar.classList.remove('hidden');
+  $('#share-code-text').textContent = obs.cloudCode;
+  $('#share-members').textContent = '成员同步中…';
+  setSync(cloudReady() ? '已同步' : '本地演示');
+  cloudApi.listMembers(obs.cloudCode).then(rows => { $('#share-members').textContent = rows.length + ' 位成员'; }).catch(() => {});
 }
 
 /* ---------- 入住之后也能随时改角色、加宠物 ---------- */
@@ -5568,6 +5905,9 @@ function bindEvents() {
     if (card) { state.activeId = card.dataset.houseId; showScreen('observe'); return; }
     if (e.target.closest('#btn-new-house')) { startNewHouse(); }
   });
+  $('#btn-join-house').addEventListener('click', openJoinModal);
+  $('#btn-copy-code').addEventListener('click', () => { const o = currentObs(); if (o && o.cloudCode) copyText(o.cloudCode); });
+  $('#btn-share-info').addEventListener('click', openShareInfo);
 
   /* house screen */
   $('#house-row').addEventListener('click', e => {
@@ -5595,6 +5935,8 @@ function bindEvents() {
     if (edge) { openRelPicker(edge.dataset.relFrom, edge.dataset.relTo); return; }
   });
   $('#house-info').addEventListener('change', e => {
+    const sh = e.target.closest('#cf-shared');
+    if (sh) { curDraft().shared = sh.checked; return; }
     const rs = e.target.closest('[data-room-for]');
     if (rs) {
       const d = curDraft();
@@ -5772,6 +6114,7 @@ function init() {
   if (state.phase === 'create' && curDraft().roster.length) state.phase = 'landing';
   state.houses.forEach(h => { if (h && h.house) applyRoomNames(h.house); });
   showScreen(state.phase || 'landing');
+  startCloudPolling();
   setInterval(tick, 500);
   window.__TW = {
     getState: () => state, currentObs, buildSchedule, generateHouseChoices, ensureDay, rebuildDay, todayIdx, nowInfo,
