@@ -4897,16 +4897,19 @@ function firstHairFor(gender) {
 }
 
 const HOBBIES = [
+  '陶艺', '插花', '手冲咖啡', '观鸟', '露营', '模型制作', '刺绣', '编织', '弹琴', '吉他', '摄影修图', '城市漫步', '羽毛球', '游泳', '冥想', '纪录片', '配音', '收藏邮票', '观云',
   '阅读', '写作', '绘画', '书法', '摄影', '音乐', '唱歌', '电影', '追剧', '动漫',
   '游戏', '桌游', '烹饪', '烘焙', '咖啡', '茶', '健身', '跑步', '瑜伽', '徒步',
   '骑行', '园艺', '手作', '拼图', '旅行', '舞蹈', '宠物', '观星', '编程', '收藏'
 ];
 const TRAITS = [
+  '有耐心', '有边界感', '细心', '坦诚', '慢条斯理', '果断', '爱分享', '独立', '谨慎', '善于倾听', '爱冒险', '怀旧', '有创造力', '擅长规划', '乐于助人', '敏锐',
   '外向', '内向', '慢热', '社恐', '温柔', '直率', '毒舌', '幽默',
   '理性', '感性', '冷静', '冲动', '随性', '自律', '完美主义', '爱操心',
   '洁癖', '乐天派', '多愁善感', '好奇心强', '行动派', '宅', '固执', '好胜'
 ];
 const HABITS = [
+  '饭后散步', '定期断舍离', '写日记', '整理照片', '自带水杯', '周末做饭', '睡前拉伸', '定时通风', '提前备餐', '听播客入睡', '定期换床单', '早晨晒太阳', '随身带书', '每周采购',
   '早起', '夜猫子', '午睡', '下厨达人', '外卖党', '咖啡续命', '爱喝茶', '爱干净',
   '随手乱放', '睡前阅读', '每日运动', '泡澡爱好者', '手机不离手', '周末出门', '宅家充电', '极简生活',
   '爱囤东西', '爱养植物', '睡前泡脚', '晨跑', '记账', '追更', '爱社交', '养宠物',
@@ -5163,10 +5166,7 @@ const MAX_RESIDENTS = 8;
 /* 床型：double=双人床(最多3人) / single=单人床(1人) / twin=两张单人床(2人) */
 function bedTypeFor(r) {
   if (!r || r.kind !== 'bed') return 'single';
-  if (r.variant === 'twin') return 'twin';
-  if (r.variant === 'kids' || r.variant === 'elder') return 'single';
-  if (/保姆|客卧|儿童|老人|客房/.test(r.name || '')) return 'single';
-  return 'double';
+  return /主卧|主套房/.test(r.name || '') || r.name === '卧室' ? 'double' : 'single';
 }
 function stageFor(score) {
   let s = STAGES[0];
@@ -5178,8 +5178,8 @@ function stageFor(score) {
    3. avatars & people markers
    ------------------------------------------------------------ */
 const HAIR_C = '#3b2f29';
-function hairBack(style) {
-  const H = HAIR_C;
+function hairBack(style, hairColor) {
+  const H = hairColor || HAIR_C;
   switch (style) {
     /* --- 偏男生 --- */
     case 1: return `<path d="M19 25c0-9 5-14 13-14s13 5 13 14Z" fill="${H}" opacity=".92"/>`; // 寸头
@@ -5197,8 +5197,8 @@ function hairBack(style) {
     default: return '';
   }
 }
-function hairFront(style) {
-  const H = HAIR_C;
+function hairFront(style, hairColor) {
+  const H = hairColor || HAIR_C;
   switch (style) {
     case 0: return `<path d="M19 26c0-9 5-14 13-14s13 5 13 14c-3-5-7-7-13-7s-10 2-13 7Z" fill="${H}"/><path d="M22 17l3 4 3-5 3 5 3-4 3 5" stroke="${H}" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`; // 短碎发
     case 1: return `<path d="M19 24c0-8 5-13 13-13s13 5 13 13c-2-4-6-6-13-6s-11 2-13 6Z" fill="${H}"/>`; // 寸头
@@ -5238,12 +5238,16 @@ function avatarSVG(char) {
   const style = clamp(Number(char && char.hair) || 0, 0, HAIR_STYLES.length - 1);
   const color = (char && char.color) || CHAR_COLORS[0];
   const outfit = outfitOf(char);
+  const seed = hashStr((char && char.id) || String(style));
+  const hairColor = ['#382c27','#57382c','#29252b','#76503a','#493b40','#684b3d'][seed % 6];
+  const glasses = seed % 4 === 0;
   return `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    ${hairBack(style)}
+    ${hairBack(style, hairColor)}
     ${avatarTopSVG(outfit, color)}
     <rect x="28.6" y="38" width="6.8" height="8.5" rx="3.2" fill="#f3cfb6" stroke="#3b3029" stroke-width="2"/>
     <ellipse cx="32" cy="27" rx="12" ry="13" fill="#f6d6bf" stroke="#3b3029" stroke-width="2.2"/>
-    ${hairFront(style)}
+    ${hairFront(style, hairColor)}
+    ${glasses ? '<g fill="none" stroke="#59473b" stroke-width="1.3"><rect x="21.8" y="25" width="9" height="7" rx="3"/><rect x="33.2" y="25" width="9" height="7" rx="3"/><path d="M30.8 27.5h2.4"/></g>' : ''}
     <circle cx="27.4" cy="28.4" r="1.35" fill="#3b3029"/>
     <circle cx="36.6" cy="28.4" r="1.35" fill="#3b3029"/>
     <circle cx="24.3" cy="32.4" r="2.1" fill="#ef9c86" opacity=".38"/>
@@ -5289,7 +5293,8 @@ function markerSVG(char, pose, iconName) {
       <path d="M-1 -24.5 L-8.5 -15.5 M1 -24.5 L8.5 -15.5" stroke="${c}" stroke-width="3" stroke-linecap="round" fill="none"/>
       <circle cx="-8.7" cy="-15.2" r="1.9" fill="${skin}"/><circle cx="8.7" cy="-15.2" r="1.9" fill="${skin}"/>`;
   }
-  const H = '#3d312b';
+  const markerSeed = hashStr(char.id || String(hair));
+  const H = ['#382c27','#57382c','#29252b','#76503a','#493b40','#684b3d'][markerSeed % 6];
   const cap = `<path d="M-7.2 -35.6a7.3 7.3 0 0 1 14.4 0q-4 -3.6 -8 -3.1q-4 .4 -6.4 3.1Z" fill="${H}"/>`;
   let hairShape = cap;
   if (hair === 1) hairShape = `<path d="M-7 -34.5a7 7 0 0 1 14 0q-7-4-14 0Z" fill="${H}"/>`; // 寸头
@@ -5321,6 +5326,7 @@ function markerSVG(char, pose, iconName) {
     <circle cx="0" cy="${headY}" r="7.6" fill="${skin}" stroke="${line}" stroke-width="1.9"/>
     ${hairFinal}
     ${eyes}
+    ${markerSeed % 4 === 0 && pose !== 'lie' ? '<g fill="none" stroke="#59473b" stroke-width="1"><rect x="-6" y="' + (headY - 2) + '" width="5" height="4" rx="1.5"/><rect x="1" y="' + (headY - 2) + '" width="5" height="4" rx="1.5"/><path d="M-1 ' + headY + 'h2"/></g>' : ''}
     <circle cx="-4.2" cy="${headY + 3.2}" r="1.3" fill="#ef9c86" opacity=".45"/><circle cx="4.2" cy="${headY + 3.2}" r="1.3" fill="#ef9c86" opacity=".45"/>
     <rect x="${-pillW / 2}" y="${topY - 5}" width="${pillW}" height="16" rx="8" fill="rgba(45,37,30,.88)"/>
     <text x="0" y="${topY + 6.2}" text-anchor="middle" class="person-name">${name}</text>
@@ -5363,6 +5369,9 @@ function viewBoxFor(house, opts) {
    房间坐标仍铺满 720x480（人物定位/寻路不变），地面与外墙按多边形裁切。
    ------------------------------------------------------------ */
 const OUTLINE_CFG = {
+  couple: { top:[280,580,0], right:[0,330,18], bottom:[0,145,24], left:[260,480,12] },
+  share4: { top:[400,520,18], right:[220,350,12], bottom:[630,720,16], left:[220,480,10] },
+  family4: { top:[260,510,20], right:[220,480,12], bottom:[260,510,20], left:[220,480,10] },
   studio:    { top:[210,330,44], right:[150,290,16], bottom:[470,600,36], left:[320,480,50] },
   apartment: { top:[268,402,50], right:[120,260,-42], bottom:[300,440,-26], left:[300,470,46] },
   share:     { top:[170,300,40], right:[190,330,16], bottom:[430,580,44], left:[120,260,-30] },
@@ -5478,8 +5487,8 @@ const LAYOUT_LIBRARY = [
       { key: 'balcony', x: 280, y: 380, w: 440, h: 100, name: '阳台', kind: 'balcony' }
     ] },
   /* 3. 合租两居 */
-  { key: 'share', sizeName: '合租两居', familyName: '合租两居', styleId: 'blue',
-    desc: '两间独立卧室各占一角，客厅共用，两间卫生间分开用，早晚洗漱不用抢。', tags: ["两间独立卧室", "双卫合租"],
+  { key: 'share', sizeName: '双卧公寓', familyName: '双卧公寓', styleId: 'blue',
+    desc: '两间卧室分居两侧，客厅共用，设有两间卫生间。', tags: ["两间独立卧室", "双卫"],
     rooms: [
       { key: 'bed1', x: 0, y: 0, w: 290, h: 230, name: '卧室 A', kind: 'bed' },
       { key: 'bed2', x: 430, y: 0, w: 290, h: 230, name: '卧室 B', kind: 'bed' },
@@ -5536,7 +5545,7 @@ const LAYOUT_LIBRARY = [
     ] },
   /* 7. 紧凑两居 */
   { key: 'compact2', sizeName: '紧凑两居', familyName: '紧凑两居', styleId: 'blue',
-    desc: '两间卧室加一间大客厅，次卧是双床能住两个人，厨房卫生间玄关书房一应俱全，格局方正又好用。', tags: ["两居", "双床次卧"],
+    desc: '主卧与单人次卧分开，客厅、厨房和书房沿玄关布置。', tags: ["两居", "独立书房"],
     rooms: [
       { key: 'bed1', x: 0, y: 0, w: 280, h: 230, name: '主卧', kind: 'bed' },
       { key: 'bed2', x: 280, y: 0, w: 220, h: 230, name: '次卧', kind: 'bed', variant: 'twin' },
@@ -5582,9 +5591,47 @@ const LAYOUT_LIBRARY = [
       { key: 's_stair', x: 660, y: 250, w: 60, h: 230, name: '楼梯间', kind: 'stair' }
       ] }
     ] }
+  ,{ key: 'couple', sizeName: '情侣一居套房', familyName: '情侣一居套房', styleId: 'cream',
+    desc: '主卧与客餐厅分开，入户转过玄关便是开放餐区，阳台连接起居空间。', tags: ['情侣', '主卧套房'],
+    rooms: [
+      {key:'bed1',x:0,y:0,w:280,h:260,name:'主卧',kind:'bed'},
+      {key:'bath',x:0,y:260,w:145,h:220,name:'卫生间',kind:'bath'},
+      {key:'hall',x:145,y:260,w:135,h:220,name:'玄关',kind:'hall'},
+      {key:'living',x:280,y:0,w:300,h:330,name:'客厅',kind:'living'},
+      {key:'balcony',x:580,y:0,w:140,h:330,name:'阳台',kind:'balcony'},
+      {key:'kitchen',x:280,y:330,w:170,h:150,name:'厨房',kind:'kitchen'},
+      {key:'dining',x:450,y:330,w:270,h:150,name:'餐厅',kind:'dining'}
+    ] },
+  { key:'share4', sizeName:'四居合租', familyName:'四居合租', styleId:'blue',
+    desc:'四间独立卧室围绕公共起居区布置，厨房和双卫共用。', tags:['合租','四间卧室','双卫'],
+    rooms:[
+      {key:'bed1',x:0,y:0,w:220,h:220,name:'主卧',kind:'bed'},
+      {key:'bed2',x:220,y:0,w:180,h:150,name:'卧室 B',kind:'bed'},
+      {key:'bath',x:400,y:0,w:120,h:150,name:'卫生间',kind:'bath'},
+      {key:'bed3',x:520,y:0,w:200,h:220,name:'卧室 C',kind:'bed'},
+      {key:'living',x:220,y:150,w:300,h:190,name:'公共客厅',kind:'living'},
+      {key:'bed4',x:0,y:220,w:220,h:260,name:'卧室 D',kind:'bed'},
+      {key:'kitchen',x:520,y:220,w:200,h:130,name:'厨房',kind:'kitchen'},
+      {key:'bath2',x:520,y:350,w:110,h:130,name:'客卫',kind:'bath'},
+      {key:'hall',x:630,y:350,w:90,h:130,name:'玄关',kind:'hall'},
+      {key:'dining',x:220,y:340,w:300,h:140,name:'餐厅',kind:'dining'}
+    ] },
+  { key:'family4', sizeName:'四居家庭套房', familyName:'四居家庭套房', styleId:'walnut',
+    desc:'主卧带主卫，儿童房与老人房分居两侧，中间是餐客厅和共享书房。', tags:['多代同住','四居'],
+    rooms:[
+      {key:'bed1',x:0,y:0,w:260,h:220,name:'主卧',kind:'bed'},
+      {key:'bath',x:260,y:0,w:110,h:140,name:'主卫',kind:'bath'},
+      {key:'study',x:370,y:0,w:140,h:140,name:'书房',kind:'study'},
+      {key:'bed2',x:510,y:0,w:210,h:220,name:'老人房',kind:'bed'},
+      {key:'living',x:260,y:140,w:250,h:220,name:'客厅',kind:'living'},
+      {key:'bed3',x:0,y:220,w:260,h:260,name:'儿童房',kind:'bed'},
+      {key:'bed4',x:510,y:220,w:210,h:260,name:'次卧',kind:'bed'},
+      {key:'kitchen',x:260,y:360,w:120,h:120,name:'厨房',kind:'kitchen'},
+      {key:'hall',x:380,y:360,w:130,h:120,name:'玄关',kind:'hall'}
+    ] }
 ];
 
-/* derive interior walls (with a doorway gap) + invisible doors + windows */
+ /* derive interior walls (with a doorway gap) + invisible doors + windows */
 function autoTopology(rooms) {
   const wallSpecs = [], doors = [], windows = [];
   const list = Object.values(rooms);
@@ -6253,7 +6300,7 @@ function houseSVG(house, opts) {
   /* multi-floor houses render one concrete floor (selection screens use the cover floor) */
   if (house && house.isMulti) {
     const fi = opts.floor !== undefined && opts.floor !== null ? opts.floor : (house.coverFloor || 0);
-    return houseSVG(houseFloor(house, fi), opts);
+    return houseSVG(Object.assign({}, houseFloor(house, fi), { styleId: house.styleId }), opts);
   }
   const P = PALETTE_MAP[house.styleId] || PALETTES[0];
   const prefix = opts.prefix || 'hh';
@@ -6440,6 +6487,100 @@ const POOL_BASE = {
   afternoon: { outing: 2.3, read: 1.8, music: 1.3, plants: 1.2, tidy_living: 1.1, daydream: 1.1, yoga: 1.1, workout: 1.1, call: 0.9, game: 1.4, watch_tv: 1.5, movie: 1.2, craft: 1.1, draw: 1.1, write: 1.1, bake: 0.9, coffee: 1.3, tea: 0.9, snack: 1.1, window: 0.9, tidy_bedroom: 0.9, lie_phone: 1.2, nap: 0.12 },
   evening: { watch_tv: 2.4, movie: 1.9, game: 1.8, read: 1.7, music: 1.4, call: 1.2, craft: 1.2, daydream: 0.7, plants: 0.5, yoga: 0.7, workout: 0.5, write: 1.0, draw: 1.0, lie_phone: 1.8, read_bed: 1.1, coffee: 0.4, tea: 0.7, snack: 0.9, bake: 0.5 }
 };
+const bank = [
+ ['read','翻阅建筑画册','读短篇小说','读植物图鉴','翻看旅行随笔','读科幻故事','读诗集','翻食谱','读历史杂志','读动物观察笔记','读心理学随笔'],
+ ['music','听爵士乐','听钢琴独奏','听电影配乐','听民谣','听古典弦乐','听雨声音乐','听摇滚专辑','听电子乐','听室内乐','听现场录音'],
+ ['craft','折纸鹤','编织杯垫','制作纸雕','给相册排版','拼小型拼图','做布艺收纳袋','制作书签','串珠手链','制作模型','剪贴明信片'],
+ ['draw','画水彩静物','画人物速写','画窗外云层','画植物线稿','画室内透视','画旅行速写','画漫画分镜','画色彩练习','画动物轮廓','画手账插图'],
+ ['write','写生活日记','写短篇故事','整理读书笔记','写旅行计划','写诗','写课程笔记','写观影感想','整理灵感便签','写食谱','写明日清单'],
+ ['plants','修剪绿植','给盆栽浇水','观察新芽','整理花盆','擦拭叶片','给多肉换位置','检查土壤湿度','给枝条做支撑','整理园艺工具','清理枯叶'],
+ ['yoga','练习肩颈伸展','练习猫牛式','做呼吸练习','练习站立平衡','做舒缓拉伸','练习坐姿前屈','做冥想练习','练习腹式呼吸','做腰背放松','练习手腕伸展'],
+ ['workout','做深蹲练习','练习平板支撑','做原地踏步','练习开合跳','做徒手训练','练习核心力量','做弹力带训练','练习弓步','做轻量热身','练习协调步伐'],
+ ['game','玩解谜游戏','玩经营游戏','玩策略游戏','玩音游','玩合作游戏','玩模拟游戏','玩冒险游戏','玩文字游戏','玩益智游戏','玩竞速游戏'],
+ ['watch_tv','看自然纪录片','看旅行节目','看美食节目','看脱口秀','看科普节目','看访谈节目','看短剧','看历史纪录片','看动物节目','看手工教程'],
+ ['coffee','研磨咖啡豆','尝试手冲咖啡','打奶泡','冲一杯拿铁','调整咖啡粉粗细','冲一杯美式','闻咖啡豆香气','清洗滤杯','准备冰咖啡','记录冲煮参数'],
+ ['tea','冲泡乌龙茶','冲泡茉莉花茶','冲泡红茶','冲泡绿茶','冲泡白茶','准备花草茶','清洗茶具','闻干茶香气','调整泡茶水温','泡一壶淡茶'],
+ ['tidy_living','整理沙发靠垫','擦拭茶几','收纳遥控器','整理客厅书架','清理地毯','折叠毛毯','擦拭窗台','收好杂志','整理桌面','清理地板'],
+ ['daydream','观察窗外云朵','听窗外鸟鸣','看看路边行人','晒一会儿太阳','观察树影','看看远处街灯','听雨落窗台','观察傍晚天空','看看风吹树叶','安静看会儿窗外']
+];
+const detailNotes = {
+ read:['记下喜欢的段落','查找陌生词语','重读开头','整理书页折角','比较不同章节','摘录一句话','读完一小节','写下读后感','翻看插图','标记伏笔','回顾人物关系','挑选下一章'],
+ music:['分辨乐器声音','挑选播放顺序','重听一段旋律','留意节奏变化','寻找相似曲风','调整音量','听清副歌和声','收藏喜欢的曲目','比较不同演奏','跟着节拍打拍子','整理播放列表','寻找过渡乐段'],
+ craft:['挑选材料','调整配色','检查边角','试做小样','整理工具','修整细节','比较不同纹样','练习基础手法','收好成品','测量尺寸','换一种做法','拍下制作过程'],
+ draw:['调整构图','练习线条','比较色彩','观察明暗','修改轮廓','试画局部','整理画笔','补上阴影','练习透视','观察比例','调整笔触','保存草稿'],
+ write:['整理思路','补充细节','修改开头','列出提纲','记录灵感','检查用词','重写结尾','整理段落','挑选标题','回看旧稿','标记待改处','写下新想法'],
+ plants:['检查叶片','观察根部','调整摆放位置','清理枯叶','查看土壤','记录生长情况','整理花盆','检查光照','清洁花架','修整枝条','观察新芽','收好园艺工具'],
+ yoga:['放慢呼吸','调整姿势','练习平衡','放松肩膀','伸展背部','调整节奏','感受重心','做轻柔热身','练习专注','放松手腕','舒展双腿','结束后休息'],
+ workout:['调整动作幅度','记录组数','练习呼吸','检查姿势','放慢节奏','做热身准备','调整训练顺序','练习协调','补充饮水','做组间休息','放松肌肉','整理器材'],
+ game:['尝试新策略','整理道具','研究关卡路线','重试挑战','调整角色配置','探索地图','学习新操作','比较不同玩法','完成支线','检查任务提示','练习连招','整理游戏记录'],
+ watch_tv:['留意镜头变化','回看精彩片段','记下节目名称','比较不同观点','观察场景细节','追踪故事线索','留意背景音乐','记下有趣知识','调整字幕','回顾上一集','寻找幕后资料','收藏节目片段'],
+ coffee:['调整水温','比较豆香','练习注水','称量咖啡粉','观察萃取颜色','清洗滤杯','调整研磨度','准备杯具','记录冲煮参数','尝试不同配比','打发牛奶','清理台面'],
+ tea:['调整水温','观察茶汤颜色','闻干茶香气','比较冲泡时间','清洗茶具','调整茶叶用量','整理茶罐','观察舒展的茶叶','控制浸泡时间','准备茶杯','尝试续水','收好茶具'],
+ tidy_living:['分类收纳','擦拭表面','整理边角','检查抽屉','折叠织物','归置零碎物品','清理灰尘','调整摆放位置','整理杂物','清洁桌面','收好工具','整理书架'],
+ daydream:['观察光线变化','留意远处声音','看看树影移动','感受窗边微风','观察云层形状','留意街道变化','看鸟掠过屋檐','观察天色','听风吹树叶','看看远处灯光','观察窗边倒影','安静放空']
+};
+const dailyTopics = {"read":["海边小城","山间旅途","古代建筑","深海生物","太空探索","森林生态","城市生活","民间故事","未来交通","旧时风俗","鸟类迁徙","星空观测","河流地貌","植物繁殖","音乐史","动物行为","饮食文化","乡村生活","艺术流派","海洋气候"],"music":["清晨歌单","雨天歌单","舒缓歌单","专注歌单","夜晚歌单","老唱片","新专辑","现场录音","钢琴曲集","弦乐曲集","电影原声","爵士现场","民谣现场","电子乐合集","室内乐合集","独立音乐","纯音乐","旅行歌单","午后歌单","轻音乐"],"craft":["书桌收纳","旅行相册","生日卡片","植物纹样","几何图案","节日装饰","布料搭配","小型摆件","纸艺装饰","旧物改造","礼物包装","手账装饰","星空图案","花朵图案","动物图案","复古配色","蓝绿色系","暖色系","条纹图案","拼贴画"],"draw":["清晨窗景","桌上花瓶","街角咖啡馆","雨后街道","山间小路","室内光影","盆栽叶片","旅行记忆","傍晚天空","猫咪姿态","手部动作","静物组合","建筑立面","树木纹理","水果色彩","玻璃反光","人物侧脸","海边风景","旧木椅","布料褶皱"],"write":["今日见闻","旅行计划","读书感想","生活灵感","短篇开头","课程内容","观影笔记","食谱改良","明日安排","童年回忆","人物设定","城市印象","散步见闻","梦境片段","项目思路","读书摘录","诗歌草稿","购物清单","家庭相册","学习计划"],"plants":["薄荷","绿萝","多肉","常春藤","吊兰","文竹","迷迭香","龟背竹","茉莉","栀子","袖珍椰子","橡皮树","虎皮兰","罗勒","迷你月季","豆苗","薄荷盆栽","窗台绿植","香草盆栽","小型花架"],"yoga":["晨间练习","午后练习","睡前练习","久坐之后","阅读间隙","工作间隙","肩颈放松","背部放松","平衡练习","呼吸练习","腿部舒展","手臂舒展","安静练习","轻量练习","热身之后","训练之后","站立练习","坐姿练习","慢节奏练习","全身放松"],"workout":["晨间训练","午间训练","晚间训练","核心训练","轻量训练","平衡训练","热身练习","腿部训练","上肢训练","耐力练习","协调训练","弹力带训练","自重训练","低冲击训练","短时训练","间歇训练","基础训练","步伐练习","拉伸收尾","室内训练"],"game":["新存档","旧存档","支线任务","主线任务","新地图","隐藏关卡","合作关卡","竞技模式","练习模式","剧情模式","困难模式","休闲模式","角色配置","道具组合","地图探索","收集任务","新角色","解谜挑战","成就清单","资源管理"],"watch_tv":["自然风光","城市旅行","动物世界","历史故事","美食制作","科学探索","艺术访谈","手工教程","建筑设计","文化旅行","海洋探秘","森林生态","天文知识","人物访谈","短篇喜剧","生活纪录","古代历史","城市漫游","乡村风景","园艺节目"],"coffee":["浅烘豆","中烘豆","深烘豆","花香豆","坚果风味","巧克力风味","果香风味","冰饮配方","热饮配方","燕麦奶","全脂牛奶","细研磨","中研磨","粗研磨","滤纸准备","手冲器具","早晨咖啡","午后咖啡","拿铁配方","美式配方"],"tea":["春茶","秋茶","乌龙茶","茉莉花茶","红茶","绿茶","白茶","花草茶","淡茶","浓茶","玻璃杯","陶瓷杯","早晨茶饮","午后茶饮","清香茶","焙火茶","第一泡","第二泡","续水","茶具收纳"],"tidy_living":["沙发区","茶几","书架","窗台","地毯","客厅抽屉","杂志架","遥控器","毛毯","靠垫","装饰画","花瓶","收纳盒","客厅角落","电视柜","边桌","地板","书籍","摆件","织物"],"daydream":["晨光","午后阳光","晚霞","阴天","细雨","晴空","云朵","树影","街灯","远山","飞鸟","路人","窗边倒影","微风","树梢","屋檐","夜空","街角","天色","雨滴"]};
+const dailyDetails = Object.values(detailNotes)[0];
+const expanded = [];
+bank.forEach(([base,...labels])=>labels.forEach((label,i)=>{
+ const key='detail_'+base+'_'+i;
+ ACT[key]={...ACT[base],label,min:12,max:38};
+ expanded.push({key,base,label});
+ for(const pool of ['morning','afternoon','evening']){
+  if(POOL_ACTS[pool].includes(base)){
+   POOL_ACTS[pool].push(key); POOL_BASE[pool][key]=0.65;
+  }
+ }
+}));
+const detailByBase=Object.fromEntries(bank.map(([base,...labels])=>[base,labels]));
+// Assign distinct, reproducible daily details to discretionary periods.
+function enrichDailyActivities(day, residents, history) {
+ const eligible=[];
+ for(const c of residents){
+  const blocks=day.schedules[c.id]||[];
+  for(const block of blocks){
+   const entry=expanded.find(e=>e.key===block.act);
+   const base=entry ? entry.base : block.act;
+   if(detailByBase[base] && block.end-block.start>=8) eligible.push({blocks,block,base});
+  }
+ }
+ // Split longer leisure periods to expose more activities without extending the day.
+ while(eligible.length<15){
+  const item=eligible.filter(e=>e.block.end-e.block.start>=16)
+   .sort((a,b)=>(b.block.end-b.block.start)-(a.block.end-a.block.start))[0];
+  if(!item)break;
+  const mid=Math.floor((item.block.start+item.block.end)/2);
+  const next={...item.block,start:mid};
+  item.block.end=mid;
+  item.blocks.splice(item.blocks.indexOf(item.block)+1,0,next);
+  eligible.push({blocks:item.blocks,block:next,base:item.base});
+ }
+ const used=new Set(history || []);
+ eligible.sort((a,b)=>a.block.start-b.block.start);
+ let n=0;
+ for(const item of eligible){
+  if(n>=15)break;
+  const labels=detailByBase[item.base];
+  const details=detailNotes[item.base] || dailyDetails;
+  const serial=day.index*15+n;
+  let label, detail, phrase;
+  const topics=dailyTopics[item.base] || ['日常'];
+  for(let attempt=0;attempt<labels.length*details.length*topics.length;attempt++){
+   const v=serial+attempt;
+   label=labels[v%labels.length];
+   const topic=topics[Math.floor(v/labels.length)%topics.length];
+   detail=details[Math.floor(v/(labels.length*topics.length))%details.length];
+   phrase=label+'（'+topic+'），'+detail;
+   if(!used.has(phrase))break;
+  }
+  if(used.has(phrase))continue;
+  used.add(phrase); n++;
+  item.block.label=phrase;
+  item.block.text='今天的活动是'+phrase+'。';
+ }
+ for(const c of residents)day.schedules[c.id].sort((a,b)=>a.start-b.start);
+}
+
 const HOBBIES_FOR_ACT = {
   read: ['阅读'], read_bed: ['阅读'], write: ['写作'], draw: ['绘画'], craft: ['手作', '拼图', '书法', '收藏'],
   music: ['音乐', '唱歌'], movie: ['电影', '动漫'], watch_tv: ['追剧', '电影', '动漫'], game: ['游戏', '桌游', '编程'],
@@ -6622,9 +6763,11 @@ function poolForTime(t) {
 }
 function activityWeight(act, pool, char, ctx) {
   const H = char.hobbies || [], T = char.traits || [], B = char.habits || [];
+  const detail = expanded.find(e => e.key === act);
+  const baseAct = detail ? detail.base : act;
   let w = (POOL_BASE[pool] && POOL_BASE[pool][act]) || 0;
   if (w <= 0) return 0;
-  (HOBBIES_FOR_ACT[act] || []).forEach(h => { if (H.includes(h)) w *= 2.15; });
+  (HOBBIES_FOR_ACT[baseAct] || []).forEach(h => { if (H.includes(h)) w *= 2.15; });
   if (act === 'bake' && H.includes('烹饪')) w *= 1.6;
   if (act === 'outing' && H.includes('徒步')) w *= 1.3;
   if (T.includes('宅')) { if (['watch_tv', 'game', 'read', 'movie', 'lie_phone', 'craft', 'music', 'read_bed'].includes(act)) w *= 1.35; if (act === 'outing') w *= 0.55; }
@@ -6737,6 +6880,8 @@ function commuteText(work, rng, before) {
   return rng.pick(['忙完一天，拖着有点累的身体往家走。', '下班了，脚步不自觉地比出门时快了一点。', '收拾好东西往回走，路上顺手买了瓶水。']);
 }
 function textFor(act, char, rng, extra) {
+  const detail = expanded.find(e => e.key === act);
+  if (detail && !(extra && extra.text)) return '花了些时间' + detail.label + '，享受这段安静的时光。';
   extra = extra || {};
   if (extra.text) return extra.text;
   switch (act) {
@@ -7569,6 +7714,8 @@ function ensureDay(obs, dayIndex) {
     const bd = plan.assign[c.id] || 'bed1';
     day.schedules[c.id] = buildSchedule(c, dayIndex, dateStr, { bedroom: bd, sharedBed: !!plan.shared[c.id], diningRoom: obs.house && obs.house.diningRoom });
   });
+  const previousLabels = (obs.days || []).flatMap(d => Object.values(d.schedules || {}).flatMap(bs => bs.map(b => b.label)));
+  enrichDailyActivities(day, obs.residents, previousLabels);
   day.events = buildMoments(obs, day);
   day.log = buildDayLog(obs, day);
   day.events.forEach(ev => { obs.ledger.push({ day: dayIndex, time: ev.time, pairKey: ev.pairKey, delta: ev.delta, text: ev.text, type: ev.type, room: ev.room }); });
@@ -7840,7 +7987,7 @@ function defaultState() {
   return { v: 3, phase: 'landing', houses: [], activeId: null, draft: blankDraft() };
 }
 function blankDraft() {
-  return { roster: [], selectedHouseId: null, selectedResidentIds: [], rels: {}, roomAssign: {}, shared: false };
+  return { roster: [], houseColor: null, selectedHouseId: null, selectedResidentIds: [], rels: {}, roomAssign: {}, shared: false };
 }
 function currentObs() {
   if (!state || !state.activeId || !Array.isArray(state.houses)) return null;
@@ -7850,6 +7997,7 @@ function migrateV2(s) {
   const draft = blankDraft();
   draft.roster = Array.isArray(s.roster) ? deepCopy(s.roster) : [];
   draft.selectedHouseId = s.selectedHouseId || null;
+  draft.houseColor = s.houseColor || null;
   draft.selectedResidentIds = Array.isArray(s.selectedResidentIds) ? s.selectedResidentIds.slice() : [];
   const houses = [];
   if (s.observation && s.observation.house && Array.isArray(s.observation.residents)) {
@@ -8387,7 +8535,7 @@ function selectedHouse() {
   const d = curDraft();
   let h = hs.find(x => x.id === d.selectedHouseId);
   if (!h) { h = hs[0]; d.selectedHouseId = h.id; }
-  return h;
+  return d.houseColor && PALETTE_MAP[d.houseColor] ? Object.assign({}, h, { styleId: d.houseColor }) : h;
 }
 function ensureSelection(cap) {
   const h = cap || selectedHouse().capacity;
@@ -8598,6 +8746,7 @@ function renderHouseInfo(h) {
       <div class="spec"><b>${h.capacity}</b><span>最多入住</span></div>
       <div class="spec"><b>${esc(P.name)}</b><span>配色</span></div>
     </div>
+    <div class="roster-block"><div class="roster-head"><span>小屋配色</span></div><div class="chips">${PALETTES.map(p => '<button type="button" class="chip ' + (p.id === h.styleId ? 'on' : '') + '" data-house-color="' + p.id + '">' + esc(p.name) + '</button>').join('')}</div></div>
     <div class="roster-block">
       <div class="roster-head"><span>入住名单</span><span class="tiny">${sel.length} / ${cap} 位</span></div>
       <div class="roster-list">${rows || `<p class="hint-line">还没有住客。</p>`}</div>
@@ -8646,6 +8795,7 @@ async function moveIn() {
   const residents = d.roster.filter(c => ids.includes(c.id));
   if (!residents.length) { toast('至少需要一位住客。'); return; }
   const house = deepCopy(h);
+  if (house.isMulti) house.floors.forEach(f => { f.styleId = house.styleId; });
   applyRoomNames(house);
   const now = nowInfo();
   const obs = { id: 'house_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: `${house.sizeName} · ${residents.map(r => r.name).join('、')}`, createdAt: Date.now(), house, residents: deepCopy(residents), capacity: house.capacity, startDate: now.iso, startAt: Date.now(), days: [], ledger: [], petLedger: [], petAff: {}, viewDay: 0, viewTime: null, activeFloor: house.isMulti ? (house.coverFloor || 0) : 0, rels: deepCopy(d.rels || {}), roomAssign: deepCopy(d.roomAssign || {}) };
@@ -8927,7 +9077,7 @@ function updatePeople(day, t, force) {
       const moved = Math.hypot(x - (st.tx === undefined ? st.x : st.tx), y - (st.ty === undefined ? st.y : st.ty)) > 2;
       if (moved || st.room !== o.room) {
         const path = findWalkPath(house, st.room || o.room, st.x, st.y, o.room, x, y);
-        st.path = path.slice(1); st.seg = 0; st.segStart = now;
+        st.path = path.slice(1); st.from = null; st.seg = 0; st.segStart = now;
         st.segDur = st.path.length ? walkDur(Math.hypot(st.path[0].x - st.x, st.path[0].y - st.y)) : 0;
         st.room = o.room;
       }
@@ -8970,12 +9120,14 @@ function petFrame(ts) {
     if (st.path && st.seg < st.path.length) {
       const p = st.path[st.seg];
       const k = clamp((ts - st.segStart) / (st.segDur || 1), 0, 1);
-      st.x = st.x + (p.x - st.x) * k;
-      st.y = st.y + (p.y - st.y) * k;
+      const ease = k * k * (3 - 2 * k);
+      const from = st.from || (st.from = { x: st.x, y: st.y });
+      st.x = from.x + (p.x - from.x) * ease;
+      st.y = from.y + (p.y - from.y) * ease;
       st.el.setAttribute('transform', `translate(${st.x.toFixed(1)} ${st.y.toFixed(1)})`);
       st.el.setAttribute('class', k > 0 && k < 1 ? 'pet-mover walking' : 'pet-mover');
       if (k >= 1) {
-        st.x = p.x; st.y = p.y; st.seg++;
+        st.x = p.x; st.y = p.y; st.from = null; st.seg++;
         const np = st.path[st.seg];
         st.segDur = np ? petDur(Math.hypot(np.x - st.x, np.y - st.y)) : 0;
         st.segStart = ts;
@@ -8988,7 +9140,7 @@ function petFrame(ts) {
       const wy = st.y + (Math.random() - 0.5) * Math.min(34, r.h * 0.3);
       const nx = clamp(wx, r.x + 16, r.x + r.w - 16), ny = clamp(wy, r.y + 16, r.y + r.h - 16);
       if (Math.hypot(nx - st.x, ny - st.y) > 8) {
-        st.path = [{ x: nx, y: ny }]; st.seg = 0; st.segStart = ts;
+        st.path = [{ x: nx, y: ny }]; st.from = null; st.seg = 0; st.segStart = ts;
         st.segDur = petDur(Math.hypot(nx - st.x, ny - st.y));
       }
       st.idleUntil = ts + 11000 + Math.random() * 9000;
@@ -9035,7 +9187,7 @@ function updatePets(day, t) {
       const el = document.createElementNS('http://www.w3.org/2000/svg', 'g');
       el.setAttribute('class', 'pet-mover');
       el.setAttribute('transform', `translate(${target.x.toFixed(1)} ${target.y.toFixed(1)})`);
-      el.innerHTML = `<g transform="scale(0.82)"><ellipse cx="0" cy="8" rx="9" ry="3" fill="#2f2115" opacity=".14"/><circle r="11" fill="#fffdf8" stroke="#e7dac8" stroke-width="1.3"/><text x="0" y="4.5" text-anchor="middle" font-size="13">${emoji}</text></g>`;
+      el.innerHTML = `<g transform="scale(0.82)"><text x="0" y="4.5" text-anchor="middle" font-size="13">${emoji}</text></g>`;
       layer.appendChild(el);
       st = petAnim[pet.id] = { el, x: target.x, y: target.y, path: null, seg: 0, segDur: 0, segStart: 0, idleUntil: now + 6000 + Math.random() * 5000, sig, room: seg.room, roomRect: r };
     } else if (st.sig !== sig || st.room !== seg.room) {
@@ -9678,6 +9830,8 @@ function bindEvents() {
     renderHouseScreen();
   });
   $('#house-info').addEventListener('click', e => {
+    const color = e.target.closest('[data-house-color]');
+    if (color && PALETTE_MAP[color.dataset.houseColor]) { curDraft().houseColor = color.dataset.houseColor; renderHouseScreen(); return; }
     const act = e.target.closest('[data-action]');
     if (act) {
       const a = act.dataset.action;
