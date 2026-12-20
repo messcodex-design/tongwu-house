@@ -5221,18 +5221,37 @@ function hairFront(style, hairColor) {
 }
 function outfitOf(char) { return clamp(Number(char && char.outfit) || 0, 0, OUTFIT_COUNT - 1); }
 /* 头像里的上衣：不同衣服有不同领口/图案 */
-function avatarTopSVG(outfit, color) {
-  const base = `<path d="M12 64c0-12 8-20 20-20s20 8 20 20Z" fill="${color}" stroke="#3b3029" stroke-width="2.2" stroke-linejoin="round"/>`;
-  switch (outfit) {
-    case 1: return base + `<path d="M27 44l5 6 5-6" fill="#fffdf8" opacity=".9"/><path d="M32 50v14" stroke="#3b3029" stroke-width="1.4" opacity=".5"/>`; // 衬衫
-    case 2: return base + `<path d="M18 52q14 9 28 0" stroke="${shade(color,-18)}" stroke-width="2.4" fill="none" opacity=".7"/>`; // 针织衫
-    case 3: return base + `<path d="M24 46q8 10 16 0" stroke="${shade(color,22)}" stroke-width="2.6" fill="none"/><circle cx="32" cy="57" r="1.4" fill="${shade(color,28)}"/>`; // 卫衣
-    case 4: return base + `<path d="M27 44l5 10 5-10" fill="#fffdf8" opacity=".85"/><path d="M30 47l2 4 2-4" fill="${shade(color,-30)}" opacity=".7"/>`; // 西装
-    case 5: return `<path d="M12 64c0-13 8-21 20-21s20 8 20 21Z" fill="${color}" stroke="#3b3029" stroke-width="2.2" stroke-linejoin="round"/><path d="M24 45q8 6 16 0" stroke="#fff" stroke-width="2" fill="none" opacity=".55"/>`; // 连衣裙
-    case 6: return base + `<path d="M20 50h24" stroke="#fff" stroke-width="2.4" opacity=".7"/>`; // 运动装
-    case 7: return base + `<path d="M25 48q7 5 14 0" stroke="${shade(color,20)}" stroke-width="2" fill="none" opacity=".6"/>`; // 居家服
-    default: return base + `<path d="M27 45l5 4 5-4" stroke="#fff" stroke-width="2" fill="none" opacity=".5" stroke-linecap="round" stroke-linejoin="round"/>`; // T恤
-  }
+function avatarTopSVG(outfit,color){
+ const dark=shade(color,-25), light=shade(color,24);
+ const base='<path d="M8 64q1-15 17-20h14q16 5 17 20Z" fill="'+color+'" stroke="#49382f" stroke-width="1.8"/>';
+ const details=[
+ '<path d="M24 44q8 11 16 0" fill="none" stroke="'+light+'" stroke-width="3"/>',
+ '<path d="M24 44l8 7 8-7-3 10-5-4-5 4Z" fill="#fff3df" stroke="'+dark+'"/><path d="M32 51v13" stroke="'+dark+'" stroke-width="2"/><path d="M39 55h7v6h-7Z" fill="'+light+'"/>',
+ '<path d="M24 44q8 9 16 0l-2 6q-6 5-12 0Z" fill="'+dark+'"/><path d="M16 56h32m-34 5h36" stroke="'+light+'" stroke-width="2"/>',
+ '<path d="M22 45q10-10 20 0l-3 8-7-4-7 4Z" fill="'+dark+'"/><path d="M27 50v8m10-8v8" stroke="#fff0dc" stroke-width="1.6"/><path d="M24 59h16l3 5H21Z" fill="'+dark+'"/>',
+ '<path d="M24 44l8 15 8-15 9 5-12 15H27L15 49Z" fill="'+dark+'"/><path d="M26 44l6 11 6-11Z" fill="#fff2df"/><path d="M31 47h2l1 7-2 3-2-3Z" fill="'+color+'"/>',
+ '<path d="M22 45q10 9 20 0l-3 12 6 7H19l6-7Z" fill="'+light+'"/><path d="M25 57h14" stroke="'+dark+'" stroke-width="2"/>',
+ '<path d="M20 46l5-2 4 13-6 7h-8Zm24 0-5-2-4 13 6 7h8Z" fill="'+dark+'"/><path d="M27 47l5 5 5-5" stroke="#fff3df" stroke-width="2" fill="none"/><path d="M12 59h12m16 0h12" stroke="'+light+'" stroke-width="2.4"/>',
+ '<path d="M24 44l8 10 8-10-4 13-4-3-4 3Z" fill="#f5e4d0"/><path d="M32 54v10" stroke="'+dark+'" stroke-width="2"/><path d="M15 58h9m16 0h9" stroke="'+light+'" stroke-width="3"/>'
+ ];
+ return base+(details[outfit]||details[0]);
+}
+function markerGarment(outfit,color,pose){
+ if(pose==='lie')return '';
+ const dark=shade(color,-24),light=shade(color,24),y=pose==='sit'?-24:-27;
+ const shapes=[
+ '<path d="M-4 1q4 4 8 0" stroke="'+light+'" stroke-width="2" fill="none"/>',
+ '<path d="M-4 0l4 5 4-5-2 8-2-3-2 3Z" fill="#fff0d8"/><path d="M0 5v10" stroke="'+dark+'" stroke-width="1.6"/>',
+ '<path d="M-4 7h8m-8 4h8m-7 4h6" stroke="'+light+'" stroke-width="1.6"/>',
+ '<path d="M-6 1q6-5 12 0l-2 5-4-3-4 3Z" fill="'+dark+'"/><path d="M-2 4v6m4-6v6" stroke="#fff0d8" stroke-width="1.2"/>',
+ '<path d="M-5 0l5 10 5-10-3 2-2 5-2-5Z" fill="#fff0d8"/><path d="M-5 1l3 8 2 3-4-5m9-6-3 8-2 3 4-5" stroke="'+dark+'" stroke-width="2" fill="none"/>',
+ '<path d="M-4 2q4 5 8 0l1 9 4 7H-9l4-7Z" fill="'+light+'" stroke="'+dark+'" stroke-width="1"/><path d="M-5 10h10" stroke="'+dark+'" stroke-width="1.5"/>',
+ '<path d="M-4 1l2 12m6-12-2 12" stroke="'+dark+'" stroke-width="2.8"/><path d="M-4 13h8" stroke="#fff0d8" stroke-width="1.5"/>',
+ '<path d="M-4 0l4 6 4-6-2 8-2-2-2 2Z" fill="#fff0d8"/><path d="M0 6v9m-4-3h3m2 0h3" stroke="'+dark+'" stroke-width="1.4"/>'
+ ];
+ const hem=outfit===5?'L9 18H-9':'L5 15H-5';
+ const cloth='<path d="M-4 0Q0 3 4 0L6 4'+hem+'L-6 4Z" fill="'+color+'" stroke="'+dark+'" stroke-width=".9"/>';
+ return '<g transform="translate(0 '+y+')">'+cloth+(shapes[outfit]||shapes[0])+'</g>';
 }
 function avatarSVG(char) {
   const style = clamp(Number(char && char.hair) || 0, 0, HAIR_STYLES.length - 1);
@@ -5261,16 +5280,7 @@ function markerSVG(char, pose, iconName) {
   const hair = clamp(Number(char && char.hair) || 0, 0, HAIR_STYLES.length - 1);
   const outfit = outfitOf(char);
   const skin = '#f7d9c4', line = '#463830', pants = '#4c413a';
-  /* 衣服上的小细节，叠在身体颜色之上 */
-  let outfitAccent = '';
-  if (pose !== 'lie') {
-    if (outfit === 1) outfitAccent = `<path d="M0 -26 L0 -13" stroke="#fffdf8" stroke-width="1.8" opacity=".9"/><path d="M-2 -25 L0 -21 L2 -25" fill="#fffdf8" opacity=".9"/>`;
-    else if (outfit === 3) outfitAccent = `<path d="M-4 -24 q4 4 8 0" stroke="${shade(c,25)}" stroke-width="1.6" fill="none"/>`;
-    else if (outfit === 4) outfitAccent = `<path d="M-2 -25 L0 -19 L2 -25" fill="#fffdf8" opacity=".9"/><path d="M0 -19 L0 -13" stroke="#3b3029" stroke-width="1" opacity=".55"/>`;
-    else if (outfit === 5) outfitAccent = `<path d="M-4 -25 q4 3 8 0" stroke="#fff" stroke-width="1.5" fill="none" opacity=".6"/>`;
-    else if (outfit === 6) outfitAccent = `<path d="M-4 -20 h8" stroke="#fff" stroke-width="1.8" opacity=".65"/>`;
-    else if (outfit === 2) outfitAccent = `<path d="M-4 -19 q4 2.4 8 0" stroke="${shade(c,-18)}" stroke-width="1.4" fill="none" opacity=".7"/>`;
-  }
+  const outfitAccent = markerGarment(outfit, c, pose);
   let body = '', topY = -56, headY = -35, bubbleY = -36;
   if (pose === 'sit') {
     headY = -31; topY = -52; bubbleY = -32;
@@ -5396,7 +5406,26 @@ function makeOutline(c) {
   if (c.left) { const [a, b, d] = c.left; push(0, b); push(d, b); push(d, a); push(0, a); }
   return p;
 }
+function roomFootprint(rooms){
+ const rs=Object.values(rooms),xs=[...new Set(rs.flatMap(r=>[r.x,r.x+r.w]))].sort((a,b)=>a-b),ys=[...new Set(rs.flatMap(r=>[r.y,r.y+r.h]))].sort((a,b)=>a-b);
+ const filled=(i,j)=>i>=0&&j>=0&&i<xs.length-1&&j<ys.length-1&&rs.some(r=>{const x=(xs[i]+xs[i+1])/2,y=(ys[j]+ys[j+1])/2;return x>=r.x&&x<r.x+r.w&&y>=r.y&&y<r.y+r.h});
+ const edges=[];
+ for(let i=0;i<xs.length-1;i++)for(let j=0;j<ys.length-1;j++)if(filled(i,j)){
+  const x=xs[i],X=xs[i+1],y=ys[j],Y=ys[j+1];
+  if(!filled(i,j-1))edges.push([[x,y],[X,y]]);
+  if(!filled(i+1,j))edges.push([[X,y],[X,Y]]);
+  if(!filled(i,j+1))edges.push([[X,Y],[x,Y]]);
+  if(!filled(i-1,j))edges.push([[x,Y],[x,y]]);
+ }
+ if(!edges.length)return [[0,0],[720,0],[720,480],[0,480]];
+ const key=p=>p.join(','),map=new Map();
+ for(const e of edges){const k=key(e[0]);if(!map.has(k))map.set(k,[]);map.get(k).push(e[1]);}
+ let p=edges[0][0],out=[p],limit=edges.length+1;
+ while(limit--){const list=map.get(key(p));if(!list||!list.length)break;p=list.pop();if(key(p)===key(out[0]))break;out.push(p);}
+ return out.filter((p,i)=>{const a=out[(i+out.length-1)%out.length],b=out[(i+1)%out.length];return !((a[0]===p[0]&&p[0]===b[0])||(a[1]===p[1]&&p[1]===b[1]));});
+}
 function houseOutlinePoints(house) {
+  if(house && house.footprintVersion===2 && house.rooms) return roomFootprint(house.rooms);
   const key = (house && house.family === 'villa' && house.level) ? ('villa:' + house.level) : (house && house.family);
   return makeOutline(OUTLINE_CFG[key] || OUTLINE_CFG.studio);
 }
@@ -5448,6 +5477,7 @@ function makeHouse(spec) {
     }
   }
   return {
+    footprintVersion: 2, furnishingVersion: 2,
     id: 'h_' + spec.seed, seed: spec.seed, family: spec.family, sizeName: spec.sizeName, familyName: spec.familyName,
     desc: spec.desc, tags: spec.tags, styleId: spec.styleId, diningRoom,
     rooms: spec.rooms, walls, doors: spec.doors, windows: spec.windows,
@@ -5631,46 +5661,45 @@ const LAYOUT_LIBRARY = [
     ] }
 ];
 
- /* derive interior walls (with a doorway gap) + invisible doors + windows */
-function autoTopology(rooms) {
-  const wallSpecs = [], doors = [], windows = [];
-  const list = Object.values(rooms);
-  for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
-    const a = list[i], b = list[j];
-    const aR = a.x + a.w, aB = a.y + a.h, bR = b.x + b.w, bB = b.y + b.h;
-    if (Math.abs(aR - b.x) < 0.6 || Math.abs(bR - a.x) < 0.6) {
-      const wx = Math.abs(aR - b.x) < 0.6 ? aR : bR;
-      const s = Math.max(a.y, b.y), e = Math.min(aB, bB);
-      if (e - s >= 60) {
-        const cy = (s + e) / 2, half = Math.min(25, (e - s) * 0.28);
-        wallSpecs.push({ x1: wx, y1: s, x2: wx, y2: e, gaps: [{ a: cy - half, b: cy + half }] });
-        doors.push({ kind: 'door', dir: 'v', x: wx, y: cy - half, len: half * 2, side: 1 });
-      }
-    }
-    if (Math.abs(aB - b.y) < 0.6 || Math.abs(bB - a.y) < 0.6) {
-      const wy = Math.abs(aB - b.y) < 0.6 ? aB : bB;
-      const s = Math.max(a.x, b.x), e = Math.min(aR, bR);
-      if (e - s >= 60) {
-        const cx = (s + e) / 2, half = Math.min(25, (e - s) * 0.28);
-        wallSpecs.push({ x1: s, y1: wy, x2: e, y2: wy, gaps: [{ a: cx - half, b: cx + half }] });
-        doors.push({ kind: 'door', dir: 'h', x: cx - half, y: wy, len: half * 2, side: 1 });
-      }
-    }
-  }
-  const day = { living: 1, bed: 1, study: 1, theater: 1, game: 1, kitchen: 1 };
-  list.forEach(r => {
-    if (!day[r.kind]) return;
-    if (Math.abs(r.x) < 0.6 && r.h >= 110) windows.push({ x: 0, y: r.y + r.h / 2, len: Math.min(88, r.h * 0.5), dir: 'v' });
-    if (Math.abs(r.x + r.w - HOUSE_W) < 0.6 && r.h >= 110) windows.push({ x: HOUSE_W, y: r.y + r.h / 2, len: Math.min(88, r.h * 0.5), dir: 'v' });
-  });
-  const er = rooms.hall || rooms.kitchen || rooms.living || list[0];
-  const ex = er.x + er.w / 2;
-  doors.push({ kind: 'entry', dir: 'h', x: ex - 24, y: HOUSE_H, len: 48, side: -1 });
-  return { wallSpecs, doors, windows, entry: { x: ex, y: HOUSE_H } };
+const REVISED_PLANS = {"studio":[["bed1",0,0,250,245,"卧室","bed"],["bath",0,245,120,150,"卫生间","bath"],["hall",120,245,130,185,"玄关","hall"],["living",250,0,330,310,"起居室","living"],["balcony",580,0,140,215,"阳台","balcony"],["study",580,215,140,160,"工作角","study"],["kitchen",250,310,170,120,"开放厨房","kitchen"],["dining",420,310,160,120,"餐区","dining"]],"apartment":[["bed1",0,0,265,265,"主卧","bed"],["bath",0,265,125,140,"卫生间","bath"],["hall",125,265,140,195,"玄关","hall"],["living",265,0,325,295,"客厅","living"],["balcony",590,0,130,205,"阳台","balcony"],["study",590,205,130,170,"书房","study"],["dining",265,295,170,135,"餐厅","dining"],["kitchen",435,295,155,135,"厨房","kitchen"]],"couple":[["bed1",0,0,290,275,"主卧","bed"],["bath",0,275,135,140,"主卫","bath"],["hall",135,275,155,185,"玄关","hall"],["living",290,0,295,290,"客厅","living"],["balcony",585,0,135,210,"阳台","balcony"],["study",585,210,135,165,"阅读角","study"],["dining",290,290,165,140,"餐厅","dining"],["kitchen",455,290,130,140,"厨房","kitchen"]],"compact2":[["bed1",0,0,265,245,"主卧","bed"],["bed2",0,245,190,205,"次卧","bed"],["bath",190,245,125,135,"卫生间","bath"],["hall",190,380,210,100,"玄关","hall"],["living",265,0,315,245,"客厅","living"],["balcony",580,0,140,180,"阳台","balcony"],["dining",315,245,195,135,"餐厅","dining"],["kitchen",510,245,210,160,"厨房","kitchen"],["study",400,380,110,70,"工作角","study"]],"family2":[["bed1",0,0,280,260,"主卧","bed"],["bed2",0,260,195,190,"儿童房","bed","kids"],["bath",195,260,120,135,"卫生间","bath"],["hall",195,395,200,85,"玄关","hall"],["living",280,0,300,260,"客厅","living"],["balcony",580,0,140,185,"阳台","balcony"],["kitchen",580,185,140,210,"厨房","kitchen"],["dining",315,260,265,135,"餐厅","dining"]],"share4":[["bed1",0,0,245,230,"主卧","bed"],["bed2",0,230,190,225,"卧室 B","bed"],["bath",190,230,115,135,"卫生间","bath"],["hall",190,365,205,115,"玄关","hall"],["living",245,0,245,230,"公共客厅","living"],["bed3",490,0,230,225,"卧室 C","bed"],["bed4",510,225,210,230,"卧室 D","bed"],["kitchen",395,350,115,105,"厨房","kitchen"],["dining",305,230,205,120,"餐厅","dining"]],"family3":[["bed1",0,0,270,245,"主卧","bed"],["bed2",0,245,185,210,"老人房","bed","elder"],["bath",185,245,120,140,"卫生间","bath"],["hall",185,385,210,95,"玄关","hall"],["living",270,0,300,245,"客厅","living"],["bed3",570,0,150,245,"儿童房","bed","kids"],["kitchen",515,245,205,190,"厨房","kitchen"],["dining",305,245,210,140,"餐厅","dining"],["study",395,385,120,70,"书房","study"]],"family4":[["bed1",0,0,260,240,"主卧","bed"],["bed2",0,240,190,215,"老人房","bed","elder"],["bath",190,240,115,135,"卫生间","bath"],["hall",190,375,205,105,"玄关","hall"],["living",260,0,235,240,"客厅","living"],["bed3",495,0,225,225,"儿童房","bed","kids"],["bed4",515,225,205,230,"次卧","bed"],["dining",305,240,210,135,"餐厅","dining"],["kitchen",395,375,120,80,"厨房","kitchen"]],"share":[["bed1",0,0,260,240,"主卧","bed"],["bed2",0,240,190,215,"次卧","bed"],["bath",190,240,115,135,"卫生间","bath"],["hall",190,375,205,105,"玄关","hall"],["living",260,0,320,240,"客厅","living"],["balcony",580,0,140,180,"阳台","balcony"],["kitchen",515,240,205,195,"厨房","kitchen"],["dining",305,240,210,135,"餐厅","dining"]],"flat":[["bed1",0,0,255,240,"主卧","bed"],["bed2",0,240,190,215,"老人房","bed","elder"],["bath",190,240,115,135,"卫生间","bath"],["hall",190,375,205,105,"玄关","hall"],["living",255,0,240,240,"客厅","living"],["bed3",495,0,225,225,"儿童房","bed","kids"],["bed4",515,225,205,230,"次卧","bed"],["dining",305,240,210,135,"餐厅","dining"],["kitchen",395,375,120,105,"厨房","kitchen"]]};
+for (const tpl of LAYOUT_LIBRARY) if (REVISED_PLANS[tpl.key]) {
+ tpl.rooms=REVISED_PLANS[tpl.key].map(([key,x,y,w,h,name,kind,variant])=>({key,x,y,w,h,name,kind,variant}));
 }
 
+ /* derive interior walls (with a doorway gap) + invisible doors + windows */
+function autoTopology(rooms){
+ const wallSpecs=[],doors=[],windows=[],keys=Object.keys(rooms),pairs=[];
+ const publicKinds=new Set(['living','dining','hall','kitchen','balcony']);
+ for(let i=0;i<keys.length;i++)for(let j=i+1;j<keys.length;j++){
+  const a=rooms[keys[i]],b=rooms[keys[j]],pub=publicKinds.has(a.kind)&&publicKinds.has(b.kind);
+  let dir,axis,start,end;
+  if(Math.abs(a.x+a.w-b.x)<.1||Math.abs(b.x+b.w-a.x)<.1){dir='v';axis=Math.abs(a.x+a.w-b.x)<.1?b.x:a.x;start=Math.max(a.y,b.y);end=Math.min(a.y+a.h,b.y+b.h);}
+  else if(Math.abs(a.y+a.h-b.y)<.1||Math.abs(b.y+b.h-a.y)<.1){dir='h';axis=Math.abs(a.y+a.h-b.y)<.1?b.y:a.y;start=Math.max(a.x,b.x);end=Math.min(a.x+a.w,b.x+b.w);}
+  if(dir&&end-start>=40)pairs.push({i,j,dir,axis,start,end,pub,score:pub?0:(publicKinds.has(a.kind)||publicKinds.has(b.kind)?1:3)});
+ }
+ const parent=keys.map((_,i)=>i),root=i=>{while(parent[i]!==i)i=parent[i];return i};
+ const openings=new Set();
+ for(const p of pairs.slice().sort((a,b)=>a.score-b.score)){const a=root(p.i),b=root(p.j);if(a!==b){parent[a]=b;openings.add(p);}else if(p.pub)openings.add(p);}
+ for(const p of pairs){
+  const {dir,axis,start,end}=p,mid=(start+end)/2,half=Math.min(p.pub?65:25,(end-start)*(p.pub?.38:.28));
+  const gap=openings.has(p)?[{a:mid-half,b:mid+half}]:[];
+  wallSpecs.push(dir==='v'?{x1:axis,y1:start,x2:axis,y2:end,gaps:gap}:{x1:start,y1:axis,x2:end,y2:axis,gaps:gap});
+  if(gap.length)doors.push({kind:p.pub?'opening':'door',dir,x:dir==='v'?axis:mid-half,y:dir==='v'?mid-half:axis,len:half*2,side:1});
+ }
+ for(const r of Object.values(rooms)){
+  if(!['living','bed','study','kitchen'].includes(r.kind))continue;
+  if(r.x===0&&r.h>=110)windows.push({x:0,y:r.y+r.h*.25,len:Math.min(88,r.h*.5),dir:'v'});
+  if(r.x+r.w===HOUSE_W&&r.h>=110)windows.push({x:HOUSE_W,y:r.y+r.h*.25,len:Math.min(88,r.h*.5),dir:'v'});
+  if(r.y===0&&r.w>=110)windows.push({x:r.x+r.w*.25,y:0,len:Math.min(88,r.w*.5),dir:'h'});
+ }
+ const candidates=Object.values(rooms);
+ const er=rooms.hall||candidates.filter(r=>r.kind==='hall').at(-1)||candidates.filter(r=>r.kind==='stair').at(-1)||candidates.slice().sort((a,b)=>(b.y+b.h)-(a.y+a.h))[0];
+ const ex=er.x+er.w/2,ey=er.y+er.h;
+ doors.push({kind:'entry',dir:'h',x:ex-24,y:ey,len:48,side:-1});
+ return {wallSpecs,doors,windows,entry:{x:ex,y:ey}};
+}
 /* generate furniture + spots for one room; only main rooms expose global spots */
-function furnishRoom(r, key) {
+function furnishRoom(r, key, hasDining) {
   const { x, y, w, h, kind } = r;
   const F = [], S = {}, cx = x + w / 2, cy = y + h / 2, pad = 14;
   if (kind === 'living') {
@@ -5682,9 +5711,9 @@ function furnishRoom(r, key) {
     F.push({ type: 'coffeeTable', x: cx - 34, y: sy - 42, w: 68, h: 26 });
     F.push({ type: 'plant', x: x + w - pad - 4, y: y + pad + 26, size: 24 });
     const dw = Math.min(82, w * 0.3), dh = 46, dx = x + w - pad - dw - 8, dy = y + h * 0.4;
-    F.push({ type: 'diningTable', x: dx, y: dy, w: dw, h: dh });
+    if (!hasDining) F.push({ type: 'diningTable', x: dx, y: dy, w: dw, h: dh });
     S.sofa = [{ x: sx + sw * 0.3, y: sy + sh / 2 }, { x: sx + sw * 0.7, y: sy + sh / 2 }];
-    S.dining = [{ x: dx - 22, y: dy + dh / 2 }, { x: dx + dw + 22, y: dy + dh / 2 }];
+    if (!hasDining) S.dining = [{ x: dx - 22, y: dy + dh / 2 }, { x: dx + dw + 22, y: dy + dh / 2 }];
     S.rug = [{ x: cx, y: cy + 16 }];
     S.floor = [{ x: x + pad + 14, y: y + h - pad - 12 }];
     S.tv = [{ x: cx, y: sy - 18 }];
@@ -5798,7 +5827,7 @@ function furnishRoom(r, key) {
    绘制时用 <g transform="… scale(.5)"> 包住整件家具，内部细节等比缩放；
    这里只算出缩放后的中心位置（f.tx/f.ty）与站位坐标。
    ------------------------------------------------------------ */
-const FURN_SCALE = 0.5;
+const FURN_SCALE = 0.82;
 const FURN_SOFT = { rug: 1, roundRug: 1, mat: 1, stairStep: 1 }; /* 地毯/楼梯不参与避让 */
 const FURN_CENTER = { car: 1 }; /* 车库里的车保持居中 */
 function furnBox(f) {
@@ -5818,7 +5847,10 @@ function overlapArea(a, b) {
   return ox > 0 && oy > 0 ? ox * oy : 0;
 }
 function layoutFurniture(F, S, r) {
-  const s = FURN_SCALE, cx = r.x + r.w / 2, cy = r.y + r.h / 2, edge = 18;
+  const largestW=Math.max(1,...F.map(f=>furnBox(f).hw*2));
+  const largestH=Math.max(1,...F.map(f=>furnBox(f).hh*2));
+  const s=Math.min(FURN_SCALE,(r.w-16)/largestW,(r.h-16)/largestH);
+  const cx=r.x+r.w/2, cy=r.y+r.h/2, edge=8;
   const boxes = F.map(f => {
     const b = furnBox(f);
     return {
@@ -5876,16 +5908,19 @@ function layoutFurniture(F, S, r) {
     }
     if (best) { b.tx = best.tx; b.ty = best.ty; }
   });
-  boxes.forEach(b => { b.f.scale = b.f.type === 'stairStep' ? 1 : s; b.f.tx = b.tx; b.f.ty = b.ty; });
+  boxes.forEach(b => { b.f.scale = b.soft ? 1 : s; b.f.tx = b.tx; b.f.ty = b.ty; });
   /* 人物站位跟着对应家具一起移动、一起缩小 */
   for (const k in S) S[k] = S[k].map(p => {
     let best = null, bd = Infinity;
-    boxes.forEach(b => { const d = Math.hypot(p.x - b.ax, p.y - b.ay); if (d < bd) { bd = d; best = b; } });
+    const bedBox = k.indexOf('bed_') === 0 ? boxes.find(b=>b.f.type==='bed') : null;
+    if(bedBox) best=bedBox;
+    else boxes.forEach(b => { const d = Math.hypot(p.x - b.ax, p.y - b.ay); if (d < bd) { bd = d; best = b; } });
     const q = Object.assign({}, p);
     if (best) {
-      q.x = best.tx + (p.x - best.ax) * s;
-      q.y = best.ty + (p.y - best.ay) * s;
-      if (typeof p.lieY === 'number') q.lieY = best.ty + (p.lieY - best.ay) * s;
+      const scale=best.soft?1:s;
+      q.x = best.tx + (p.x - best.ax) * scale;
+      q.y = best.ty + (p.y - best.ay) * scale;
+      if (typeof p.lieY === 'number') q.lieY = best.ty + (p.lieY - best.ay) * scale;
     } else { q.x = cx + (p.x - cx) * 0.9; q.y = cy + (p.y - cy) * 0.9; }
     return q;
   });
@@ -5898,7 +5933,7 @@ function floorFromRooms(meta, roomsArr, seed, paletteId, tpl) {
   const topo = autoTopology(rooms);
   const furniture = [], spots = {};
   roomsArr.forEach(r => {
-    const got = furnishRoom(r, r.key);
+    const got = furnishRoom(r, r.key, roomsArr.some(q=>q.kind==='dining'));
     got.F.forEach(f => furniture.push(f));
     for (const k in got.S) if (!spots[k]) spots[k] = got.S[k];
   });
@@ -5987,7 +6022,7 @@ function renderFurniture(f, P) {
   const body = renderFurnitureBody(f, P);
   if (!body) return '';
   const s = typeof f.scale === 'number' ? f.scale : 1;
-  if (s === 1 || typeof f.tx !== 'number' || typeof f.ty !== 'number') return body;
+  if (typeof f.tx !== 'number' || typeof f.ty !== 'number') return body;
   const b = furnBox(f);
   const dx = f.tx - s * b.ax, dy = f.ty - s * b.ay;
   return `<g transform="translate(${Math.round(dx * 100) / 100} ${Math.round(dy * 100) / 100}) scale(${s})">${body}</g>`;
@@ -6295,6 +6330,17 @@ function roomLabelSVG(r, key, P) {
   </g>`;
 }
 
+function outerWallPath(pts,entry){
+ let d='';
+ for(let i=0;i<pts.length;i++){
+  const a=pts[i],b=pts[(i+1)%pts.length];
+  if(entry&&a[1]===b[1]&&Math.abs(a[1]-entry.y)<.1&&Math.min(a[0],b[0])<entry.x&&Math.max(a[0],b[0])>entry.x){
+   const dir=b[0]>a[0]?1:-1,lo=entry.x-24*dir,hi=entry.x+24*dir;
+   d+='M'+a.join(' ')+'L'+lo+' '+a[1]+'M'+hi+' '+a[1]+'L'+b.join(' ');
+  }else d+='M'+a.join(' ')+'L'+b.join(' ');
+ }
+ return d;
+}
 function houseSVG(house, opts) {
   opts = opts || {};
   /* multi-floor houses render one concrete floor (selection screens use the cover floor) */
@@ -6335,11 +6381,11 @@ function houseSVG(house, opts) {
   const outlineStr = pointsAttr(outlinePts);
   const clipId = prefix + '-outline-clip';
   defs += `<clipPath id="${clipId}"><polygon points="${outlineStr}"/></clipPath>`;
-  const outer = `<polygon points="${outlineStr}" fill="none" stroke="${P.wall}" stroke-width="14" stroke-linejoin="round"/>`;
+  const outer = '<path d="'+outerWallPath(outlinePts,house.entry)+'" fill="none" stroke="'+P.wall+'" stroke-width="14" stroke-linejoin="round" stroke-linecap="butt"/>';
   const shadowPts = outlinePts.map(p => [p[0] + 6, p[1] + 8]);
   const shadow = `<polygon points="${pointsAttr(shadowPts)}" fill="${P.shadow}" opacity=".16"/>`;
   const inner = (house.walls || []).map(w => `<line x1="${w.x1}" y1="${w.y1}" x2="${w.x2}" y2="${w.y2}" stroke="${P.wall}" stroke-width="9" stroke-linecap="butt"/>`).join('');
-  const emY = bottomYAt(outlinePts, house.entry.x) + 7;
+  const emY = (house.footprintVersion===2 ? house.entry.y : bottomYAt(outlinePts, house.entry.x)) + 7;
   const entryMark = opts.hideEntryMark ? '' : `<g class="entry-mark"><rect x="${house.entry.x - 25}" y="${emY}" width="50" height="19" rx="9.5" fill="#fffdf8" stroke="#d8c8b2" stroke-width="1.2"/><text x="${house.entry.x}" y="${emY + 13.5}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#7a6a58" letter-spacing="1">入 户</text></g>`;
   /* 凸出的阳台/飘窗区域也要有地面，不能露出空白 */
   const floorBase = `<rect x="-24" y="-24" width="${HOUSE_W + 48}" height="${HOUSE_H + 60}" fill="${P.floors.living}"/>`;
@@ -6348,8 +6394,8 @@ function houseSVG(house, opts) {
     <defs>${defs}</defs>
     <g transform="translate(${STAGE_OX} ${STAGE_OY})">
       ${shadow}
-      <g clip-path="url(#${clipId})">${floorBase}${floors}${floorLines}${marks}${furn}${inner}${wins}</g>
-      ${outer}${entryMark}${people}
+      <g clip-path="url(#${clipId})">${floorBase}${floors}${floorLines}${marks}${furn}${inner}</g>
+      ${outer}${doors}${wins}${entryMark}${people}
     </g>
   </svg>`;
 }
@@ -8011,7 +8057,23 @@ function migrateV2(s) {
   return { v: 3, phase: s.phase || 'landing', houses, activeId: houses[0] ? houses[0].id : null, draft };
 }
 /* 老存档里的家具没有缩放信息：按新布局规则补一次，让旧小屋也变小、贴墙、不重叠 */
-function migrateFurnitureLayout(obs) {
+function migrateFurnitureLayout(obs){
+ if(!obs||!obs.house)return;
+ const old=obs.house, floors=old.isMulti?old.floors:[old];
+ if(floors.every(f=>f.furnishingVersion===2))return;
+ const tpl=LAYOUT_LIBRARY.find(t=>t.key===old.family);
+ if(tpl){
+  const rebuilt=buildLayoutHouse(tpl,old.seed||9100,old.styleId);
+  const before=(old.bedrooms||[]).slice().sort().join('|'),after=(rebuilt.bedrooms||[]).slice().sort().join('|');
+  if(before===after&&rebuilt.capacity>=(obs.residents||[]).length){
+   obs.house=Object.assign({},old,rebuilt,{id:old.id});
+   obs.capacity=rebuilt.capacity;
+   return;
+  }
+ }
+ legacyMigrateFurnitureLayout(obs);
+}
+function legacyMigrateFurnitureLayout(obs) {
   if (!obs || !obs.house) return;
   const floors = obs.house.isMulti ? (obs.house.floors || []) : [obs.house];
   floors.forEach(fl => {
@@ -9013,6 +9075,17 @@ function peopleFrame(ts) {
   peopleRAF = requestAnimationFrame(peopleFrame);
 }
 
+function sleepPosition(house,room,index,count){
+ const r=house.rooms[room];if(!r)return null;
+ const bed=(house.furniture||[]).find(f=>f.type==='bed'&&f.x+f.w/2>=r.x&&f.x+f.w/2<=r.x+r.w&&f.y+f.h/2>=r.y&&f.y+f.h/2<=r.y+r.h);
+ if(!bed)return null;
+ const scale=typeof bed.scale==='number'?bed.scale:1;
+ const cx=typeof bed.tx==='number'?bed.tx:bed.x+bed.w/2;
+ const cy=typeof bed.ty==='number'?bed.ty:bed.y+bed.h/2;
+ const width=bed.w*scale,height=bed.h*scale,n=Math.max(1,Math.min(3,count));
+ const spacing=Math.min(width/(n+1),22);
+ return {x:cx+(Math.min(index,n-1)-(n-1)/2)*spacing,y:cy+Math.min(26,height*0.32)};
+}
 function updatePeople(day, t, force) {
   const layer = $('#house-stage .people-layer');
   if (!layer) return;
@@ -9061,8 +9134,9 @@ function updatePeople(day, t, force) {
     const base = arr[Math.min(idx, arr.length - 1)];
     let dx = 0, dy = 0;
     if (arr.length === 1 && groups[gk] > 1) { dx = (idx - (groups[gk] - 1) / 2) * 26; dy = (idx % 2) * 5; }
-    const x = base.x + dx;
-    const y = (o.block.pose === 'lie' && base.lieY !== undefined ? base.lieY : base.y) + dy;
+    const sleep=o.block.pose==='lie'?sleepPosition(house,o.room,idx,groups[gk]):null;
+    const x = sleep ? sleep.x : base.x + dx;
+    const y = sleep ? sleep.y : (o.block.pose === 'lie' && base.lieY !== undefined ? base.lieY : base.y) + dy;
     const svg = markerSVG(o.char, o.block.pose, o.block.icon);
     let st = walkAnim[o.char.id];
     if (!st || !st.el || !st.el.isConnected) {
